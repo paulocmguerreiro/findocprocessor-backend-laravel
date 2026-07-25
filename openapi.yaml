@@ -1365,7 +1365,7 @@ paths:
         '404':
           $ref: '#/components/schemas/ErrorNaoEncontrado'
 
-    patch:
+    put:
       summary: Corrigir documento (Processado → Processado)
       tags: [Documento]
       requestBody:
