@@ -169,8 +169,7 @@ Próximos passos, geridos como issues no repositório:
 
 ## Relacionado (roadmap)
 
-- `findocprocessor-frontend` — Dashboard Angular (repositório separado)
-- `findocprocessor-backend-dotnet` — Implementação alternativa em .NET
+- [`findocprocessor-frontend`](https://github.com/paulocmguerreiro/findocprocessor-frontend) — Dashboard Angular (repositório separado)
 
 ## Licença
 
