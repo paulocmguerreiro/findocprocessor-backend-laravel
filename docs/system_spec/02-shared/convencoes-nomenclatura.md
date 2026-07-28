@@ -9,6 +9,18 @@
 - **Português de Portugal** em todo o código de domínio — classes, métodos, variáveis, enums, propriedades, constantes.
 - **Inglês** apenas quando o framework/linguagem impõe o nome. Critério: _"o framework vai chamar isto pelo nome?"_
 
+### Grafia — Acordo Ortográfico de 1990 (AO90)
+
+O Português de Portugal do projeto segue a grafia **AO90** (norma em vigor): `projeto`, `ação`,
+`correção`, `atualizar`, `diretamente`, `exceção`, `coleção` — nunca as formas pré-AO90
+(`projecto`/`acção`/`correcção`/`actualizar`) nem grafias do Português do Brasil. Aplica-se a **toda** a
+escrita em português: identificadores de domínio, comentários, documentação (`docs/`, system_spec),
+Briefs, Debriefs, Changelog e mensagens de commit/PR.
+
+**Migração do legado:** grande parte do texto e dos identificadores existentes ainda está em pré-AO90
+(ver WRN-041). A conversão é uma **tarefa dedicada** — não se faz incidentalmente pela regra do
+escuteiro. Em texto/código **novo**, aplicar AO90 desde já.
+
 | Fica em inglês (framework impõe)                           | Exemplo                                                                                                                                                |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Métodos de ciclo de vida                                   | `handle()`, `boot()`, `register()`, `store()`, `update()`, `destroy()`, `index()`, `rules()`, `messages()`, `authorize()`, `toArray()`, `definition()` |
