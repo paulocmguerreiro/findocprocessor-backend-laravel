@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('com permissão devolve o utilizador com roles carregados', function (): void {
     $this->actingAs(criarAdmin());

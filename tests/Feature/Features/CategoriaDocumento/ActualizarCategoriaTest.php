@@ -10,7 +10,7 @@ use Illuminate\Http\Response;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Spatie\Activitylog\Models\Activity;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 // Os seeds de roles deixam actividade persistente fora da transação do teste.
 beforeEach(fn () => Activity::query()->delete());

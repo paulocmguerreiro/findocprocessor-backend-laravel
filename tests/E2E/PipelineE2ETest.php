@@ -25,7 +25,7 @@ use Tests\TestCase;
  * pequenos (ex.: 'qwen2.5:3b') tendem a omitir campos e escalam para a cloud; por isso
  * o default é o 7b, único fiável em todos os campos.
  */
-uses(TestCase::class, RefreshDatabase::class);
+pest()->extend(TestCase::class)->use(RefreshDatabase::class);
 
 /** Testa se um serviço TCP está a aceitar ligações (skip do teste se não). */
 function tcpAberto(string $host, int $porta, float $timeout = 1.5): bool

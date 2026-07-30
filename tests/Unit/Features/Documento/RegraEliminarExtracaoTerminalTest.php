@@ -8,7 +8,7 @@ use App\Models\ExtracaoDocumento;
 use App\Shared\Enums\EstadoDocumento;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('elimina a linha de ExtracaoDocumento quando o novo estado é terminal', function (EstadoDocumento $estado): void {
     $documento = Documento::factory()->create();

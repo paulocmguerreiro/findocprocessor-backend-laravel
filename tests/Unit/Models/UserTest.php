@@ -14,7 +14,7 @@ describe('Traits', function (): void {
 });
 
 describe('Roles e Permissions', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     beforeEach(function (): void {
         app(PermissionRegistrar::class)->forgetCachedPermissions();

@@ -6,7 +6,7 @@ use App\Models\Documento;
 use App\Policies\DocumentoPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->policy = new DocumentoPolicy;

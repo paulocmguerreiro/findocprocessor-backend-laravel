@@ -71,7 +71,7 @@ describe('Casts', function (): void {
 });
 
 describe('Relações', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('belongsTo documento', function (): void {
         $documento = Documento::factory()->create();
@@ -115,7 +115,7 @@ describe('Relações', function (): void {
 });
 
 describe('Factory — states', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('cada state define o estado esperado', function (string $state, EstadoDocumento $estado): void {
         $etapa = EtapaDocumento::factory()->{$state}()->create();

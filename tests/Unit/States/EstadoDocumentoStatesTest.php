@@ -15,7 +15,7 @@ use App\Shared\States\DocumentoPerigoso;
 use App\Shared\States\DocumentoProcessado;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 describe('estado() devolve o state object correcto', function (): void {
     it('mapeia cada estado para a sua classe', function (string $state, string $classe, EstadoDocumento $estado): void {

@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 // Os seeders criam roles via Eloquent na migração, o que gera actividade
 // persistente fora da transação do teste — limpar antes de cada cenário.

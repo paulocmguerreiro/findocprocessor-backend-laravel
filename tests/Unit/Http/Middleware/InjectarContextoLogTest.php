@@ -17,8 +17,8 @@ it('injicta trace_id UUID no contexto por cada pedido', function (): void {
     $middleware->handle($request, fn (): Response => new Response);
 
     $traceId = Context::get('trace_id');
-    expect($traceId)->not->toBeNull();
-    expect(Str::isUuid((string) $traceId))->toBeTrue();
+    expect($traceId)->not->toBeNull()
+        ->and(Str::isUuid((string) $traceId))->toBeTrue();
 });
 
 it('chama o próximo middleware na cadeia', function (): void {

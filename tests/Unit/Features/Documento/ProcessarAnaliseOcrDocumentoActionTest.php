@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 require_once __DIR__.'/../../../Support/gera_pdf_imagem.php';
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     Storage::fake('entrada');

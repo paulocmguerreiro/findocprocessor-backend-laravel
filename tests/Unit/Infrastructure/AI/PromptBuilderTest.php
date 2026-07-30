@@ -10,7 +10,7 @@ use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 describe('novo()', function (): void {
     it('devolve uma instância própria (fluente)', function (): void {
@@ -68,7 +68,7 @@ describe('comInstrucoesExtracao()', function (): void {
         $promptOrdemNormal = PromptBuilder::novo()->comInstrucoesBase()->comInstrucoesExtracao()->construir();
         $promptOrdemInvertida = PromptBuilder::novo()->comInstrucoesExtracao()->comInstrucoesBase()->construir();
 
-        expect(str_starts_with($promptOrdemNormal, $instrucoesBase))->toBeTrue()
+        expect($promptOrdemNormal)->toStartWith($instrucoesBase)
             ->and($promptOrdemInvertida)->toBe($promptOrdemNormal);
     });
 });
@@ -87,9 +87,8 @@ describe('comTiposDocumento()', function (): void {
         expect($prompt)->toContain('Passo 1 — Classificação')
             ->toContain('- Fatura Simples (categoria: receitas) — Fatura emitida a um cliente')
             ->not->toContain('empresa mãe')
-            ->not->toContain('Passo 2');
-
-        expect($prompt)->toContain($tipo->nome);
+            ->not->toContain('Passo 2')
+            ->toContain($tipo->nome);
     });
 
     it('com filtrarPorCategoria() chamado antes filtra correctamente', function (): void {

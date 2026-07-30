@@ -9,7 +9,7 @@ use App\Models\TipoDocumento;
 use App\Shared\Enums\PosicaoEmpresaMae;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 describe('Campos escalares', function (): void {
     it('serializa os campos com os tipos correctos', function (): void {

@@ -10,7 +10,7 @@ use App\Models\User;
 use App\Shared\Enums\ResultadoEtapa;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 beforeEach(fn (): User => criarEAutenticarAdmin());
 

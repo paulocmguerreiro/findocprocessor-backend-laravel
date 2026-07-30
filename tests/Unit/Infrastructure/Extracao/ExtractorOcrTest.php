@@ -56,9 +56,8 @@ it('não deixa temporários em storage/app/temp/ após sucesso', function (): vo
 
 it('não deixa temporários em storage/app/temp/ após falha', function (): void {
     expect(fn (): ResultadoExtracao => new ExtractorOcr(new HocrSimplificador)->extrair(base_path('tests/Fixtures/Extracao/pdf-corrompido.pdf')))
-        ->toThrow(FalhaExtracaoTextoException::class);
-
-    expect(listarTemporariosOcr())->toBeEmpty();
+        ->toThrow(FalhaExtracaoTextoException::class)
+        ->and(listarTemporariosOcr())->toBeEmpty();
 });
 
 it('lança FalhaExtracaoTextoException quando o ficheiro está corrompido', function (): void {

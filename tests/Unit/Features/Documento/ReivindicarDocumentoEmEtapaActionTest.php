@@ -8,7 +8,7 @@ use App\Models\ExtracaoDocumento;
 use App\Shared\Enums\EstadoDocumento;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 function reclamarEmEtapa(EstadoDocumento $estado = EstadoDocumento::AnaliseTexto): ?Documento
 {

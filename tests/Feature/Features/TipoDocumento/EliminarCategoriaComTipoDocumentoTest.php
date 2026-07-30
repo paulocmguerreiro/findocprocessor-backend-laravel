@@ -7,7 +7,7 @@ use App\Models\CategoriaDocumento;
 use App\Models\TipoDocumento;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('CA-13: faz soft delete da categoria quando tem um tipo de documento associado', function (): void {
     $this->actingAs(criarAdmin());

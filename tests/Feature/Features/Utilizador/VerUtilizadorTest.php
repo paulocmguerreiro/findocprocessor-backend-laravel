@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('admin vê outro utilizador e recebe 200 com estrutura correcta', function (): void {
     criarEAutenticarAdmin();

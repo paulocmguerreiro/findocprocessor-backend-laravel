@@ -7,7 +7,7 @@ use App\Infrastructure\AI\VeredictoExtracaoIA;
 use App\Models\TipoDocumento;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('produz um resultado completo com os dados normalizados', function (): void {
     $tipoDocumento = TipoDocumento::factory()->create();
@@ -35,7 +35,7 @@ it('produz um resultado completo com os dados normalizados', function (): void {
         ->and($resultado->nomeCliente)->toBe('Cliente Lda')
         ->and($resultado->valor)->toBe(123.45)
         ->and($resultado->motivo)->toBeNull()
-        ->and($resultado->motivosFalta)->toBe([]);
+        ->and($resultado->motivosFalta)->toBeEmpty();
 });
 
 it('produz um resultado completo com campos nullable quando não esperados', function (): void {

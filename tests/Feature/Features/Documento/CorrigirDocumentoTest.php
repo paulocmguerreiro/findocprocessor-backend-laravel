@@ -7,7 +7,7 @@ use App\Models\Documento;
 use App\Models\Entidade;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     Storage::fake('processado');

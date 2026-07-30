@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Models\Documento;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('exige autenticação nos endpoints de Documento (401 sem token)', function (string $metodo, string $caminho): void {
     $this->json($metodo, $caminho)->assertUnauthorized();

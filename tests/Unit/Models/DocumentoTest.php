@@ -61,7 +61,7 @@ describe('Casts', function (): void {
 });
 
 describe('Relações', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('belongsTo fornecedor (Entidade)', function (): void {
         $fornecedor = Entidade::factory()->fornecedor()->create();
@@ -150,7 +150,7 @@ describe('Relações', function (): void {
 });
 
 describe('historico', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('hasMany etapas ordenadas por created_at ascendente', function (): void {
         $documento = Documento::factory()->create();
@@ -179,7 +179,7 @@ describe('historico', function (): void {
 });
 
 describe('Scopes', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('whereEstado filtra pelo estado passado', function (): void {
         Documento::factory()->analiseIaLocal()->create();

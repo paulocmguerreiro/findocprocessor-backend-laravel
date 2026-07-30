@@ -13,7 +13,7 @@ use Prism\Prism\Facades\Prism;
 use Prism\Prism\Structured\Request as StructuredRequest;
 use Prism\Prism\Testing\StructuredResponseFake;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 beforeEach(function (): void {
     Entidade::factory()->empresaAplicacao()->create();
