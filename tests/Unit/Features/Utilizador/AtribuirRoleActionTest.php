@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 describe('como admin', function (): void {
     beforeEach(fn () => $this->actingAs(criarAdmin()));
@@ -35,9 +35,8 @@ describe('como admin', function (): void {
         $this->actingAs($admin);
 
         expect(fn (): User => (new AtribuirRoleAction)->handle($admin, 'utilizador'))
-            ->toThrow(DomainException::class, 'Não é possível alterar o próprio role.');
-
-        expect($admin->fresh()->hasRole('admin'))->toBeTrue();
+            ->toThrow(DomainException::class, 'Não é possível alterar o próprio role.')
+            ->and($admin->fresh()->hasRole('admin'))->toBeTrue();
     });
 });
 

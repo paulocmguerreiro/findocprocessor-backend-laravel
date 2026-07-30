@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('devolve 401 sem autenticação', function (): void {
     $this->postJson('/api/auth/tokens', ['nome_token' => 'integracao'])

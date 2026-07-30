@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 // Mantém Gate::authorize('update') — escreve os dados de negócio extraídos
 // (não é mera flag de estado como as Marcar*). Requer permissão documentos.actualizar.

@@ -11,7 +11,7 @@ use Illuminate\Http\Response;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Spatie\Activitylog\Models\Activity;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 beforeEach(fn () => Activity::query()->delete());
 

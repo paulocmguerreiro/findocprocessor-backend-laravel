@@ -1,6 +1,6 @@
 # System Spec — Testing
 
-> Padrão dual obrigatório por feature slice. Stack: Pest 4 + Mockery.
+> Padrão dual obrigatório por feature slice. Stack: Pest 5 (PHPUnit 13) + Mockery.
 
 Cada Action tem testes em **dois locais distintos** com responsabilidades separadas. Não são redundantes — cobrem dois contextos de invocação diferentes.
 
@@ -301,6 +301,37 @@ tentar `lockForUpdate()` sobre a mesma linha que A já bloqueou (sem commit) —
 `QueryException` (lock wait timeout). Depois do `commit()` de A, B consegue obter o lock.
 
 ---
+
+## Pest 5 — convenção `pest()->use()`, TIA e plugins
+
+**Registo de traits e extensão de `TestCase`:** usar sempre a API fluente `pest()`, nunca a função
+global `uses()` (idioma pré-Pest 3):
+
+```php
+// tests/Pest.php
+pest()->extend(TestCase::class)->in('Feature', 'Unit');
+
+// num ficheiro de teste
+pest()->use(RefreshDatabase::class);
+```
+
+**TIA (Test Impact Analysis)** — configurado em `tests/Pest.php` com `pest()->tia()->locally()`:
+reproduz de cache os testes não afectados pela última alteração, acelerando o loop local
+(`pest`, `pest --filter`). Requer um driver de cobertura (Xdebug/PCOV); a baseline vive em
+`~/.pest/tia/<project-key>/` (fora do repositório). `->locally()` garante que **nunca** corre no CI.
+
+> **Os gates de `composer test` passam `--no-tia`** (`test:arch`, `test:type-coverage`,
+> `test:coverage`). Sem isto, o TIA reproduz testes de cache em vez de os executar e o driver de
+> cobertura não regista essas linhas — a medição de `--min=100` cai artificialmente (falso negativo).
+> Regra: `composer test` é determinístico (idêntico local e CI); o TIA acelera só o `pest` directo.
+
+**Plugins Pest 5 activos:**
+
+| Plugin | Ligação | Efeito |
+| --- | --- | --- |
+| `pest-plugin-rector` | `rector.php` → `PestSetList::CODING_STYLE` | Moderniza testes e aplica matchers expressivos (`expect()` encadeado, `toBe*` dedicados). Aplicado via `composer refactor`; `test:lint` falha se houver pendências. |
+| `pest-plugin-phpstan` | `phpstan.neon` → `includes: .../extension.neon` | Ensina o PHPStan a API funcional do Pest (`it()`/`test()`/`expect()`/closures). Os `tests/` ainda **não** estão em `paths` do PHPStan — extensão futura possível. |
+| `pest-plugin-agent` | Auto-registada (flag `--agent`) | Canal de verificação IA↔suite: `pest --agent="<snippet>"` embrulha e corre o snippet contra a app real. Sem wiring de config. |
 
 ## Pipeline de qualidade
 

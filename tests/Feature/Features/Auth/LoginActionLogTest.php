@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('regista tentativa e sucesso quando login é bem-sucedido', function (): void {
     Log::spy();

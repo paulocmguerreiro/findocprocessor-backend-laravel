@@ -6,7 +6,7 @@ use App\Features\Entidade\EmpresaMae\RegraUnicidadeEmpresaMae;
 use App\Models\Entidade;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('não remove marcação quando eEmpresaAplicacao é false', function (): void {
     $marcada = Entidade::factory()->empresaAplicacao()->create();

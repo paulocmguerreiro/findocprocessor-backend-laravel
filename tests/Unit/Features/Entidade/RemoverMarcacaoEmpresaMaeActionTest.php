@@ -6,7 +6,7 @@ use App\Features\Entidade\EmpresaMae\RemoverMarcacaoEmpresaMaeAction;
 use App\Models\Entidade;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('remove a marcação de empresa mãe de todas as entidades marcadas', function (): void {
     $marcada = Entidade::factory()->empresaAplicacao()->create();

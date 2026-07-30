@@ -58,7 +58,7 @@ describe('Casts', function (): void {
 });
 
 describe('Relações', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('belongsTo categoria (CategoriaDocumento)', function (): void {
         $categoria = CategoriaDocumento::factory()->create();
@@ -80,7 +80,7 @@ describe('Relações', function (): void {
 });
 
 describe('Constraints BD', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('não permite eliminar uma categoria referenciada por um TipoDocumento (restrictOnDelete)', function (): void {
         $categoria = CategoriaDocumento::factory()->create();

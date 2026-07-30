@@ -7,7 +7,15 @@ use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
-uses(TestCase::class)->in('Feature', 'Unit');
+pest()->extend(TestCase::class)->in('Feature', 'Unit');
+
+// Test Impact Analysis (Pest 5): acelera o loop de desenvolvimento local
+// (`pest`, `pest --filter`) reproduzindo de cache os testes não afectados.
+// - `->locally()`: nunca activo no CI.
+// - Os gates do `composer test` passam `--no-tia` (arch, type-coverage,
+//   coverage) para permanecerem determinísticos — o TIA reproduz de cache e
+//   falsearia a medição de cobertura de `--min=100`.
+pest()->tia()->locally();
 
 beforeEach(function (): void {
     app(PermissionRegistrar::class)->forgetCachedPermissions();

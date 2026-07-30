@@ -64,7 +64,7 @@ describe('Campos escalares', function (): void {
 });
 
 describe('Relações', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('omite as relações quando não carregadas', function (): void {
         $documento = Documento::factory()->create();
@@ -84,9 +84,7 @@ describe('Relações', function (): void {
         $resultado = new DocumentoResource($documento)->resolve(request());
 
         expect($resultado)
-            ->toHaveKey('fornecedor')
-            ->toHaveKey('cliente')
-            ->toHaveKey('categoria')
+            ->toHaveKeys(['fornecedor', 'cliente', 'categoria'])
             ->and($resultado['fornecedor'])->toBeInstanceOf(EntidadeResource::class)
             ->and($resultado['cliente'])->toBeInstanceOf(EntidadeResource::class)
             ->and($resultado['categoria'])->toBeInstanceOf(CategoriaDocumentoResource::class);

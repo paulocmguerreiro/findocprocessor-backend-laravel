@@ -45,7 +45,7 @@ describe('Factory — base', function (): void {
 });
 
 describe('Constraints BD', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('não permite slug duplicado', function (): void {
         CategoriaDocumento::factory()->create(['slug' => 'fatura-mensal']);
@@ -74,7 +74,7 @@ describe('Constraints BD', function (): void {
 });
 
 describe('SoftDeletes', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('soft-deleta (deleted_at preenchido, registo permanece na BD)', function (): void {
         $categoria = CategoriaDocumento::factory()->create();

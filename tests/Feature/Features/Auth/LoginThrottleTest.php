@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('bloqueia com 429 após exceder o limite de tentativas de login', function (): void {
     $this->withMiddleware(ThrottleRequests::class);

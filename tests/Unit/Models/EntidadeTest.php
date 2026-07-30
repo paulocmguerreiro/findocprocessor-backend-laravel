@@ -41,7 +41,7 @@ describe('Casts', function (): void {
 });
 
 describe('Scopes', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('whereCliente retorna só clientes', function (): void {
         Entidade::factory()->cliente()->create();
@@ -74,7 +74,7 @@ describe('Scopes', function (): void {
 });
 
 describe('SoftDeletes', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('soft-deleta (deleted_at preenchido, registo permanece na BD)', function (): void {
         $entidade = Entidade::factory()->create();

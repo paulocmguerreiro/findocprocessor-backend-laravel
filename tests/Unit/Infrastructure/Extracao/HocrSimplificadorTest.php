@@ -34,12 +34,12 @@ function paginaHocr(array $palavras): string
 }
 
 it('devolve string vazia para hOCR vazio', function (): void {
-    expect((new HocrSimplificador)->simplificar(''))->toBe('')
-        ->and((new HocrSimplificador)->simplificar('   '))->toBe('');
+    expect((new HocrSimplificador)->simplificar(''))->toBeEmpty()
+        ->and((new HocrSimplificador)->simplificar('   '))->toBeEmpty();
 });
 
 it('devolve string vazia quando não há palavras (ocrx_word)', function (): void {
-    expect((new HocrSimplificador)->simplificar('<html><body><p>sem palavras</p></body></html>'))->toBe('');
+    expect((new HocrSimplificador)->simplificar('<html><body><p>sem palavras</p></body></html>'))->toBeEmpty();
 });
 
 it('separa duas colunas do cabeçalho: o NIF do emissor não fica no bloco da data', function (): void {

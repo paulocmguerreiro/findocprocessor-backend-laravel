@@ -10,7 +10,7 @@ use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 beforeEach(fn () => Cache::tags(['tipos_documento'])->flush());
 

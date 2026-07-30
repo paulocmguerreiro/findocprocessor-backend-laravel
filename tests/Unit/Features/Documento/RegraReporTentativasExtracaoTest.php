@@ -8,7 +8,7 @@ use App\Models\ExtracaoDocumento;
 use App\Shared\Enums\EstadoDocumento;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('repõe o contador a 0 quando avança para um estado não-terminal', function (EstadoDocumento $estado): void {
     $documento = Documento::factory()->create();

@@ -170,11 +170,11 @@ Este projecto serve para aprender Vertical Slice Architecture em Laravel. A sec�
 
 - Laravel 13 / PHP 8.5 (strict_types=1)
 - Laravel Pint — formatação de código (PSR-12 + opinionated)
-- Rector — modernização e qualidade de código (PHP 8.5 + Laravel rules)
-- Larastan (larastan/larastan) — PHPStan com regras Laravel (nível 9)
+- Rector — modernização e qualidade de código (PHP 8.5 + Laravel rules + `pest-plugin-rector`)
+- Larastan (larastan/larastan) — PHPStan com regras Laravel (nível 9) + `pest-plugin-phpstan`
 - Eloquent ORM (SQLite em dev → MySQL via Docker em prod)
 - predis/predis (dev + prod via Docker)
-- Pest 4 + Mockery (Pest é retrocompatível com PHPUnit)
+- Pest 5 (PHPUnit 13) + Mockery — TIA local-only (`--tia`), `pest-plugin-agent` (flag `--agent`); convenção `pest()->use()`/`pest()->extend()` (nunca `uses()`)
 - Laravel Queue + Schedule
 
 ---
@@ -225,7 +225,7 @@ Padrão dual obrigatório por feature slice: cada Action tem testes em dois loca
 
 **Sequência obrigatória antes de gerar código:**
 
-1. `search-docs` — pesquisar documentação relevante (Laravel 13, Pest 4, etc.)
+1. `search-docs` — pesquisar documentação relevante (Laravel 13, Pest 5, etc.)
 2. `database-schema` — se envolver modelos, migrations ou queries
 3. Só então gerar o código
 

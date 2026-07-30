@@ -53,7 +53,7 @@
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="size-1 rounded-full bg-blue-400"></span>
-                                SQLite (dev) · MySQL (prod)
+                                MySQL 
                             </li>
                             <li class="flex items-center gap-2">
                                 <span class="size-1 rounded-full bg-red-500"></span>
@@ -70,11 +70,18 @@
                     <div class="rounded-xl border border-gray-800 bg-gray-950 p-4">
                         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">Frontend</p>
                         <div class="flex items-center gap-2 mb-2">
-                            <span class="size-2 rounded-full bg-gray-600"></span>
-                            <span class="text-sm font-medium text-gray-400">Pendente</span>
+                            <span class="size-2 rounded-full bg-indigo-400"></span>
+                            <span class="text-sm font-medium text-gray-400">Angular (externo)</span>
                         </div>
-                        <p class="text-xs text-gray-600">Angular (externo)</p>
-                        <p class="text-xs text-gray-600 mt-1">Esta página é um placeholder temporário.</p>
+                        <a href="http://localhost:4200/" target="_blank" rel="noopener noreferrer"
+                           class="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors">
+                            Abrir aplicação
+                            <svg xmlns="http://www.w3.org/2000/svg" class="size-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path d="M11 3a1 1 0 1 0 0 2h2.586l-6.293 6.293a1 1 0 1 0 1.414 1.414L15 6.414V9a1 1 0 1 0 2 0V4a1 1 0 0 0-1-1h-5z" />
+                                <path d="M5 5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3a1 1 0 1 0-2 0v3H5V7h3a1 1 0 0 0 0-2H5z" />
+                            </svg>
+                        </a>
+                        <p class="text-xs text-gray-600 mt-2">Requer o frontend em execução.</p>
                     </div>
 
                 </div>

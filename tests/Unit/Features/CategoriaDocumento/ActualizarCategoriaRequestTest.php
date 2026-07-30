@@ -104,7 +104,7 @@ describe('ActualizarCategoriaRequest — autorização e regras sem BD', functio
 });
 
 describe('ActualizarCategoriaRequest — unicidade (BD)', function (): void {
-    uses(RefreshDatabase::class);
+    pest()->use(RefreshDatabase::class);
 
     it('aceita slug igual ao registo actual', function (): void {
         $categoria = CategoriaDocumento::factory()->create(['slug' => 'fatura']);

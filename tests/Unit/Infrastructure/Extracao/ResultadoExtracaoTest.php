@@ -29,6 +29,6 @@ it('aceita texto vazio como resultado válido', function (): void {
     $comVeredicto = ResultadoExtracao::comVeredictoThreshold('', false);
     $semVeredicto = ResultadoExtracao::semVeredicto('');
 
-    expect($comVeredicto->texto)->toBe('')
-        ->and($semVeredicto->texto)->toBe('');
+    expect($comVeredicto->texto)->toBeEmpty()
+        ->and($semVeredicto->texto)->toBeEmpty();
 });

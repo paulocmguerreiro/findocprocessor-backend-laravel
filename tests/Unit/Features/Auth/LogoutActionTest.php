@@ -6,7 +6,7 @@ use App\Features\Auth\Logout\LogoutAction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('revoga o token actual do utilizador', function (): void {
     $utilizador = User::factory()->create();

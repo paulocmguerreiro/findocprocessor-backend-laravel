@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 it('devolve token quando credenciais são correctas', function (): void {
     $utilizador = User::factory()->create([
@@ -24,8 +24,8 @@ it('devolve token quando credenciais são correctas', function (): void {
         agente: 'test',
     ));
 
-    expect($token)->toBeString()->not->toBeEmpty();
-    expect($utilizador->tokens()->count())->toBe(1);
+    expect($token)->toBeString()->not->toBeEmpty()
+        ->and($utilizador->tokens()->count())->toBe(1);
 });
 
 it('lança ValidationException quando o email não existe', function (): void {

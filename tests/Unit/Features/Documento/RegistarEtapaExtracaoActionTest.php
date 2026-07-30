@@ -10,7 +10,7 @@ use App\Models\ExtracaoDocumento;
 use App\Shared\Enums\ResultadoEtapa;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+pest()->use(RefreshDatabase::class);
 
 // Acção de sistema (pipeline): corre sem utilizador autenticado, sem Gate.
 it('regista o primeiro passo: cria extracoes_documento + EtapaDocumento com resultado e estado igual ao actual', function (): void {
