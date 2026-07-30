@@ -17,9 +17,15 @@ O Português de Portugal do projeto segue a grafia **AO90** (norma em vigor): `p
 escrita em português: identificadores de domínio, comentários, documentação (`docs/`, system_spec),
 Briefs, Debriefs, Changelog e mensagens de commit/PR.
 
-**Migração do legado:** grande parte do texto e dos identificadores existentes ainda está em pré-AO90
-(ver WRN-041). A conversão é uma **tarefa dedicada** — não se faz incidentalmente pela regra do
-escuteiro. Em texto/código **novo**, aplicar AO90 desde já.
+**Texto novo é sempre AO90 — sem exceção de vizinhança.** Toda a escrita nova é AO90-atual,
+independentemente da grafia do ficheiro onde entra: acrescentar uma secção, um comentário, uma linha de
+Changelog ou uma entrada de Debrief a um ficheiro legado pré-AO90 **não** autoriza copiar a grafia
+antiga desse ficheiro. Nunca se produz grafia pré-AO90 em conteúdo novo, em nenhuma tarefa nem
+artefacto.
+
+**Migração do legado:** o texto e os identificadores existentes em pré-AO90 (ver WRN-041) convertem-se
+numa **tarefa dedicada** — não incidentalmente pela regra do escuteiro. Isto trata só da reescrita do
+legado *já existente*; não abre exceção para escrever texto novo em pré-AO90.
 
 | Fica em inglês (framework impõe)                           | Exemplo                                                                                                                                                |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
