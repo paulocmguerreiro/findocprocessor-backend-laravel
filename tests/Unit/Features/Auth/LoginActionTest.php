@@ -24,7 +24,7 @@ it('devolve token quando credenciais são correctas', function (): void {
         agente: 'test',
     ));
 
-    expect($token)->toBeString()->not->toBeEmpty()
+    expect($token)->not->toBeEmpty()
         ->and($utilizador->tokens()->count())->toBe(1);
 });
 

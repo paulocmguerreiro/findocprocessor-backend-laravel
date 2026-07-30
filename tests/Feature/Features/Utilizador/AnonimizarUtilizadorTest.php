@@ -30,7 +30,7 @@ describe('autenticado com permissão', function (): void {
     });
 
     it('devolve 422 na auto-anonimização', function (): void {
-        $eu = auth()->user();
+        $eu = utilizadorAutenticado();
 
         $this->postJson("/api/utilizadores/{$eu->id}/anonimizar")
             ->assertUnprocessable();

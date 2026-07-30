@@ -13,7 +13,7 @@ describe('como admin', function (): void {
     beforeEach(fn () => $this->actingAs(criarAdmin()));
 
     it('devolve o role com as permissões carregadas', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
         $role->givePermissionTo('entidades.ver');
 
         $resultado = app(VerRoleAction::class)->handle($role);
@@ -28,7 +28,7 @@ describe('sem permissão de leitura', function (): void {
     beforeEach(fn () => $this->actingAs(criarUtilizador())); // utilizador não tem roles.ver
 
     it('lança AuthorizationException quando utilizador não tem roles.ver', function (): void {
-        $role = Role::findByName('admin', 'web');
+        $role = Role::query()->where('name', 'admin')->where('guard_name', 'web')->firstOrFail();
 
         expect(fn (): Role => app(VerRoleAction::class)->handle($role))
             ->toThrow(AuthorizationException::class);
@@ -37,7 +37,7 @@ describe('sem permissão de leitura', function (): void {
 
 it('exige utilizador autenticado (guest é rejeitado)', function (): void {
     auth()->logout();
-    $role = Role::findByName('admin', 'web');
+    $role = Role::query()->where('name', 'admin')->where('guard_name', 'web')->firstOrFail();
 
     expect(fn (): Role => app(VerRoleAction::class)->handle($role))
         ->toThrow(AuthorizationException::class);

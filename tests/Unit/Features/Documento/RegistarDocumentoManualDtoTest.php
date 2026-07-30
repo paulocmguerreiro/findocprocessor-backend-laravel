@@ -6,6 +6,9 @@ use App\Features\Documento\Criar\RegistarDocumentoManualDto;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 
+/**
+ * @param  array{idFornecedor?: string, idCliente?: string, idCategoria?: string, valor?: float}  $sobrepor
+ */
 function novoDtoManual(array $sobrepor = []): RegistarDocumentoManualDto
 {
     return new RegistarDocumentoManualDto(

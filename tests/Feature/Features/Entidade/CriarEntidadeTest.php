@@ -46,10 +46,10 @@ describe('autenticado', function (): void {
 
         $this->assertDatabaseHas('entidades', ['nif' => '501234567']);
 
-        $actividade = Activity::query()->first();
+        $actividade = Activity::query()->firstOrFail();
         expect(Activity::count())->toBe(1)
             ->and($actividade->event)->toBe('created')
-            ->and($actividade->properties->get('attributes'))->not->toHaveKey('nif');
+            ->and(propriedadesAtividade($actividade, 'attributes'))->not->toHaveKey('nif');
     });
 
     it('cria entidade como empresa mãe e força e_cliente e e_fornecedor a true', function (): void {

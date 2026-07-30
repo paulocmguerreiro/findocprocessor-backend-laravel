@@ -47,8 +47,7 @@ describe('como admin', function (): void {
 
         $resultado = app(AgruparEntidadeAction::class)->handle($principal->id, $secundaria->id);
 
-        expect($resultado)->toBeInstanceOf(Entidade::class)
-            ->and($resultado->id)->toBe($principal->id);
+        expect($resultado->id)->toBe($principal->id);
     });
 
     it('une os papéis por OR mantendo e_empresa_aplicacao da principal', function (): void {

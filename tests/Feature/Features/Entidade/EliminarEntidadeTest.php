@@ -27,7 +27,7 @@ describe('autenticado', function (): void {
 
         // forceDelete dispara na mesma o evento 'deleted' do audit trail.
         expect(Activity::count())->toBe(1)
-            ->and(Activity::query()->first()->event)->toBe('deleted');
+            ->and(Activity::query()->firstOrFail()->event)->toBe('deleted');
     });
 
     it('faz soft delete quando tem documentos associados e devolve 204', function (): void {
@@ -41,7 +41,7 @@ describe('autenticado', function (): void {
         $this->assertSoftDeleted('entidades', ['id' => $entidade->id]);
 
         expect(Activity::count())->toBe(1)
-            ->and(Activity::query()->first()->event)->toBe('deleted');
+            ->and(Activity::query()->firstOrFail()->event)->toBe('deleted');
     });
 
     it('devolve 404 quando UUID não existe', function (): void {

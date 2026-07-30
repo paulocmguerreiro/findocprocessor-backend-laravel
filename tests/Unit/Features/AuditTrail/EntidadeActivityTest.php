@@ -14,7 +14,7 @@ beforeEach(fn () => Activity::query()->delete());
 it('regista actividade created ao criar', function (): void {
     $entidade = Entidade::factory()->create();
 
-    $actividade = Activity::query()->first();
+    $actividade = Activity::query()->firstOrFail();
 
     expect(Activity::count())->toBe(1)
         ->and($actividade->event)->toBe('created')
@@ -28,12 +28,12 @@ it('regista actividade updated com valores antigos e novos', function (): void {
 
     $entidade->update(['nome' => 'Alterado']);
 
-    $actividade = Activity::query()->first();
+    $actividade = Activity::query()->firstOrFail();
 
     expect(Activity::count())->toBe(1)
         ->and($actividade->event)->toBe('updated')
-        ->and($actividade->properties->get('attributes')['nome'])->toBe('Alterado')
-        ->and($actividade->properties->get('old')['nome'])->toBe('Original');
+        ->and(propriedadesAtividade($actividade, 'attributes')['nome'])->toBe('Alterado')
+        ->and(propriedadesAtividade($actividade, 'old')['nome'])->toBe('Original');
 });
 
 it('não regista actividade quando update não altera nada', function (): void {
@@ -52,7 +52,7 @@ it('regista actividade deleted ao eliminar', function (): void {
     $entidade->delete();
 
     expect(Activity::count())->toBe(1)
-        ->and(Activity::query()->first()->event)->toBe('deleted');
+        ->and(Activity::query()->firstOrFail()->event)->toBe('deleted');
 });
 
 it('faz rollback do log quando excepção ocorre na transação', function (): void {
@@ -72,13 +72,13 @@ it('faz rollback do log quando excepção ocorre na transação', function (): v
 it('nunca regista o campo sensível nif (logExcept)', function (): void {
     $entidade = Entidade::factory()->create(['nif' => '123456789', 'nome' => 'Original']);
 
-    $actividadeCriacao = Activity::query()->first();
-    expect($actividadeCriacao->properties->get('attributes'))->not->toHaveKey('nif');
+    $actividadeCriacao = Activity::query()->firstOrFail();
+    expect(propriedadesAtividade($actividadeCriacao, 'attributes'))->not->toHaveKey('nif');
 
     Activity::query()->delete();
     $entidade->update(['nif' => '987654321', 'nome' => 'Alterado']);
 
-    $actividadeUpdate = Activity::query()->first();
-    expect($actividadeUpdate->properties->get('attributes'))->not->toHaveKey('nif')
-        ->and($actividadeUpdate->properties->get('old'))->not->toHaveKey('nif');
+    $actividadeUpdate = Activity::query()->firstOrFail();
+    expect(propriedadesAtividade($actividadeUpdate, 'attributes'))->not->toHaveKey('nif')
+        ->and(propriedadesAtividade($actividadeUpdate, 'old'))->not->toHaveKey('nif');
 });

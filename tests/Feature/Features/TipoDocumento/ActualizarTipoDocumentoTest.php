@@ -15,6 +15,10 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(fn () => Activity::query()->delete());
 
+/**
+ * @param  array<string, mixed>  $sobrepor
+ * @return array<string, mixed>
+ */
 function payloadActualizarTipoDocumento(string $idCategoria, array $sobrepor = []): array
 {
     return array_merge([

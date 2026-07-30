@@ -23,7 +23,7 @@ describe('estado() devolve o state object correcto', function (): void {
 
         $stateObject = $documento->estado();
 
-        expect($stateObject)->toBeInstanceOf($classe)
+        expect($classe)->toBe($stateObject::class)
             ->and($stateObject->obterEstado())->toBe($estado);
     })->with([
         'pendente' => ['pendente', DocumentoPendente::class, EstadoDocumento::Pendente],
@@ -84,6 +84,10 @@ describe('DocumentoProcessado — estado completo', function (): void {
 
 describe('imutabilidade', function (): void {
     it('cada state object é final readonly', function (string $classe): void {
+        if (! class_exists($classe)) {
+            throw new RuntimeException("classe de estado inexistente: {$classe}");
+        }
+
         $reflexao = new ReflectionClass($classe);
 
         expect($reflexao->isFinal())->toBeTrue()

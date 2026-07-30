@@ -27,7 +27,7 @@ describe('autenticado', function (): void {
         $this->assertNotSoftDeleted('entidades', ['id' => $entidade->id]);
 
         expect(Activity::count())->toBe(1)
-            ->and(Activity::query()->first()->event)->toBe('restored');
+            ->and(Activity::query()->firstOrFail()->event)->toBe('restored');
     });
 
     it('é idempotente para entidade activa e devolve 200', function (): void {

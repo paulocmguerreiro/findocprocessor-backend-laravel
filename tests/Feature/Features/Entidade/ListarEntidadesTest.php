@@ -58,15 +58,13 @@ describe('autenticado', function (): void {
         $pagina1 = $this->getJson('/api/entidades?per_page=2&sort=nome')
             ->assertOk();
 
-        $idsPagina1 = $pagina1->json('data.*.id');
-        $nextUrl = $pagina1->json('links.next');
-        expect($nextUrl)->not->toBeNull();
+        $idsPagina1 = jsonListaStrings($pagina1, 'data.*.id');
+        expect($pagina1->json('links.next'))->not->toBeNull();
 
-        parse_str((string) parse_url((string) $nextUrl, PHP_URL_QUERY), $params);
-        $pagina2 = $this->getJson('/api/entidades?per_page=2&sort=nome&cursor='.$params['cursor'])
+        $pagina2 = $this->getJson('/api/entidades?per_page=2&sort=nome&cursor='.cursorSeguinte($pagina1))
             ->assertOk();
 
-        expect(array_intersect($idsPagina1, $pagina2->json('data.*.id')))->toBeEmpty();
+        expect(array_intersect($idsPagina1, jsonListaStrings($pagina2, 'data.*.id')))->toBeEmpty();
     });
 
     it('rejeita per_page acima do máximo com erro de validação', function (): void {

@@ -27,8 +27,7 @@ it('com permissão devolve um CursorPaginator de utilizadores', function (): voi
         FiltroEstadoRegisto::SomenteAtivos,
     );
 
-    expect($resultado)->toBeInstanceOf(CursorPaginator::class)
-        ->and($resultado->count())->toBeGreaterThanOrEqual(4); // 3 + admin
+    expect($resultado->count())->toBeGreaterThanOrEqual(4); // 3 + admin
 });
 
 it('com filtro SomenteInativos devolve apenas os inactivos', function (): void {

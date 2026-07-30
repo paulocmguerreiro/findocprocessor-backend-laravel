@@ -17,6 +17,10 @@ beforeEach(function (): void {
     $this->utilizador = criarEAutenticarAdmin();
 });
 
+/**
+ * @param  array<string, mixed>  $sobrepor
+ * @return array<string, mixed>
+ */
 function payloadManual(array $sobrepor = []): array
 {
     return array_merge([

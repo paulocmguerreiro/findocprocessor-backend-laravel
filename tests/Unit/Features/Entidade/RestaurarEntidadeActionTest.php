@@ -21,7 +21,6 @@ describe('como admin', function (): void {
 
         $restaurada = app(RestaurarEntidadeAction::class)->handle($entidade);
 
-        expect($restaurada)->toBeInstanceOf(Entidade::class);
         $this->assertNotSoftDeleted('entidades', ['id' => $entidade->id]);
     });
 

@@ -16,7 +16,7 @@ describe('autenticado como admin', function (): void {
     beforeEach(fn (): User => criarEAutenticarAdmin());
 
     it('actualiza permissões e faz sync completo', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
         $role->givePermissionTo(['entidades.ver', 'entidades.criar']);
 
         $this->putJson("/api/roles/{$role->id}", [
@@ -26,11 +26,11 @@ describe('autenticado como admin', function (): void {
             ->assertJsonPath('data.nome', 'editor')
             ->assertJsonCount(1, 'data.permissoes');
 
-        expect($role->fresh()->hasPermissionTo('entidades.ver'))->toBeFalse();
+        expect($role->refresh()->hasPermissionTo('entidades.ver'))->toBeFalse();
     });
 
     it('actualiza nome e permissões', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
         Activity::query()->delete();
 
         $this->putJson("/api/roles/{$role->id}", [
@@ -43,11 +43,11 @@ describe('autenticado como admin', function (): void {
         $this->assertDatabaseHas('roles', ['name' => 'revisor']);
 
         expect(Activity::count())->toBe(1)
-            ->and(Activity::query()->first()->event)->toBe('updated');
+            ->and(Activity::query()->firstOrFail()->event)->toBe('updated');
     });
 
     it('sem campo nome não altera o nome', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
 
         $this->putJson("/api/roles/{$role->id}", [
             'permissoes' => ['entidades.ver'],
@@ -56,7 +56,7 @@ describe('autenticado como admin', function (): void {
     });
 
     it('devolve 422 quando permissão não existe', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
 
         $this->putJson("/api/roles/{$role->id}", [
             'permissoes' => ['permissao.inexistente'],
@@ -73,7 +73,7 @@ describe('autenticado como admin', function (): void {
 
 it('utilizador sem roles.actualizar recebe 403', function (): void {
     criarEAutenticarUtilizador();
-    $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+    $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
     Activity::query()->delete();
 
     $this->putJson("/api/roles/{$role->id}", ['permissoes' => []])
@@ -83,7 +83,7 @@ it('utilizador sem roles.actualizar recebe 403', function (): void {
 });
 
 it('guest sem token recebe 401', function (): void {
-    $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+    $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
 
     $this->putJson("/api/roles/{$role->id}", ['permissoes' => []])
         ->assertUnauthorized();

@@ -34,7 +34,7 @@ describe('como admin', function (): void {
         $dto = new ActualizarUtilizadorDto(nome: 'X', email: $alvo->email, password: null);
         app(ActualizarUtilizadorAction::class)->handle($alvo, $dto);
 
-        expect($alvo->fresh()->password)->toBe($hashOriginal);
+        expect($alvo->refresh()->password)->toBe($hashOriginal);
     });
 
     it('com password actualiza-a de forma protegida', function (): void {
@@ -43,7 +43,7 @@ describe('como admin', function (): void {
         $dto = new ActualizarUtilizadorDto(nome: 'X', email: $alvo->email, password: 'NovaPass1!');
         app(ActualizarUtilizadorAction::class)->handle($alvo, $dto);
 
-        expect(Hash::check('NovaPass1!', $alvo->fresh()->password))->toBeTrue();
+        expect(Hash::check('NovaPass1!', $alvo->refresh()->password))->toBeTrue();
     });
 });
 

@@ -76,8 +76,8 @@ beforeEach(function (): void {
 
     // ClamAV é opcional: se não estiver de pé, desliga a camada (fail-safe) para o
     // E2E se focar em OCR + LLM em vez de falhar na triagem de malware.
-    $clamHost = (string) config('pipeline.malware.host');
-    $clamPort = (int) config('pipeline.malware.port');
+    $clamHost = config()->string('pipeline.malware.host');
+    $clamPort = config()->integer('pipeline.malware.port');
     if ($clamHost === '' || $clamPort === 0 || ! tcpAberto($clamHost, $clamPort)) {
         config(['pipeline.malware.host' => '', 'pipeline.malware.port' => 0]);
     }

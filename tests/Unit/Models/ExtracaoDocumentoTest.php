@@ -40,7 +40,7 @@ describe('Casts', function (): void {
     it('cast extracao_tentativas para int', function (): void {
         $extracao = ExtracaoDocumento::factory()->comTentativas(3)->create();
 
-        expect($extracao->extracao_tentativas)->toBeInt()->toBe(3);
+        expect($extracao->extracao_tentativas)->toBe(3);
     });
 
     it('cast dados_json para array', function (): void {
@@ -55,8 +55,7 @@ describe('Relações', function (): void {
         $documento = Documento::factory()->create();
         $extracao = ExtracaoDocumento::factory()->create(['id_documento' => $documento->id]);
 
-        expect($extracao->documento)->toBeInstanceOf(Documento::class)
-            ->and($extracao->documento->id)->toBe($documento->id);
+        expect($extracao->documento->id)->toBe($documento->id);
     });
 
     it('não permite duas linhas para o mesmo documento (id_documento único)', function (): void {

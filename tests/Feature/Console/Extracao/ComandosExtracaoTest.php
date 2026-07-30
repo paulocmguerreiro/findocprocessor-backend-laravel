@@ -98,6 +98,6 @@ it('agenda os 5 comandos extracao:* com withoutOverlapping e as frequências cor
         expect($eventos->has($comando))->toBeTrue();
     }
 
-    expect($eventos->get('extracao:run-scan')->expression)->toBe('* * * * *')
-        ->and($eventos->get('extracao:run-ia-cloud')->expression)->toBe('*/5 * * * *');
+    expect($eventos->get('extracao:run-scan')?->expression)->toBe('* * * * *')
+        ->and($eventos->get('extracao:run-ia-cloud')?->expression)->toBe('*/5 * * * *');
 });

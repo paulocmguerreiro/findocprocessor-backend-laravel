@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Features\Documento\Operacoes\TransicoesEstado\TransicionarProcessadoDocumentoDto;
 use Illuminate\Support\Carbon;
 
+/**
+ * @param  array{idFornecedor?: string|null, idCliente?: string|null, idCategoria?: string, valor?: float|null, dataDocumento?: DateTimeInterface|null}  $sobrepor
+ */
 function dtoProcessado(array $sobrepor = []): TransicionarProcessadoDocumentoDto
 {
     return new TransicionarProcessadoDocumentoDto(
@@ -21,7 +24,7 @@ it('constrói com dados válidos', function (): void {
 
     expect($dto->idFornecedor)->toBe('fornecedor-uuid')
         ->and($dto->valor)->toBe(100.0)
-        ->and($dto->dataDocumento->format('Y-m-d'))->toBe('2026-06-25');
+        ->and($dto->dataDocumento?->format('Y-m-d'))->toBe('2026-06-25');
 });
 
 it('constrói um documento parcial: só o lado da empresa mãe preenchido', function (): void {

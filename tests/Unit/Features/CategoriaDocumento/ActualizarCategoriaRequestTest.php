@@ -25,6 +25,10 @@ function requestComCategoria(string $uuid): ActualizarCategoriaRequest
     return $request;
 }
 
+/**
+ * @param  array<string, mixed>  $sobrepor
+ * @return array<string, mixed>
+ */
 function payloadCompleto(array $sobrepor = []): array
 {
     return array_merge([

@@ -14,7 +14,7 @@ beforeEach(fn () => Activity::query()->delete());
 it('regista actividade created ao criar', function (): void {
     $documento = Documento::factory()->create();
 
-    $actividade = Activity::query()->where('subject_type', Documento::class)->first();
+    $actividade = Activity::query()->where('subject_type', Documento::class)->firstOrFail();
 
     expect(Activity::query()->where('subject_type', Documento::class)->count())->toBe(1)
         ->and($actividade->event)->toBe('created')
@@ -24,16 +24,20 @@ it('regista actividade created ao criar', function (): void {
 it('regista o campo estado (não sensível)', function (): void {
     Documento::factory()->processado()->create();
 
-    $actividade = Activity::query()->where('subject_type', Documento::class)->first();
+    $actividade = Activity::query()->where('subject_type', Documento::class)->firstOrFail();
 
-    expect($actividade->properties->get('attributes'))
+    expect(propriedadesAtividade($actividade, 'attributes'))
         ->toHaveKey('estado', EstadoDocumento::Processado->value);
 });
 
 it('nunca regista os campos sensíveis hash_sha256, disco_storage e nome_ficheiro_storage', function (): void {
     $documento = Documento::factory()->processado()->create();
 
-    $atributosCriacao = $documento->fresh()->activities->first()->properties->get('attributes');
+    $atividadeCriacao = Activity::query()
+        ->where('subject_type', Documento::class)
+        ->where('subject_id', $documento->id)
+        ->firstOrFail();
+    $atributosCriacao = propriedadesAtividade($atividadeCriacao, 'attributes');
     expect($atributosCriacao)
         ->not->toHaveKey('hash_sha256')
         ->not->toHaveKey('disco_storage')
@@ -45,7 +49,7 @@ it('nunca regista os campos sensíveis hash_sha256, disco_storage e nome_ficheir
         'disco_storage' => 'erro',
     ]);
 
-    $atributosUpdate = Activity::query()->first()->properties->get('attributes');
+    $atributosUpdate = propriedadesAtividade(Activity::query()->firstOrFail(), 'attributes');
     expect($atributosUpdate)
         ->toHaveKey('estado', EstadoDocumento::Erro->value)
         ->not->toHaveKey('disco_storage');

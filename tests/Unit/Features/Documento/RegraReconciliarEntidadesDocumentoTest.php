@@ -18,6 +18,9 @@ pest()->use(RefreshDatabase::class);
 /**
  * @param  array<string, mixed>  $sobrepor
  */
+/**
+ * @param  array{nifFornecedor?: string|null, nomeFornecedor?: string|null, nifCliente?: string|null, nomeCliente?: string|null}  $sobrepor
+ */
 function resultadoCompleto(TipoDocumento $tipo, array $sobrepor = []): ResultadoExtracaoIA
 {
     return ResultadoExtracaoIA::completo(

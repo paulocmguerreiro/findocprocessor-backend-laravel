@@ -7,8 +7,8 @@ use App\Models\User;
 it('creates a user with factory', function (): void {
     $user = User::factory()->make();
 
-    expect($user->name)->toBeString()
-        ->and($user->email)->toBeString();
+    expect($user->name)->not->toBeEmpty()
+        ->and($user->email)->toContain('@');
 });
 
 it('user has correct casts', function (): void {

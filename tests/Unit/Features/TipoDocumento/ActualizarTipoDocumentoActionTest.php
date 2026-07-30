@@ -16,6 +16,9 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(fn () => Cache::tags(['tipos_documento'])->flush());
 
+/**
+ * @param  array{nome?: string, descricao?: string, idCategoria?: string, posicaoEmpresaMae?: PosicaoEmpresaMae, esperaDataDocumento?: bool, esperaFornecedor?: bool, esperaCliente?: bool, esperaValor?: bool}  $sobrepor
+ */
 function dtoActualizarTipoDocumento(CategoriaDocumento $categoria, array $sobrepor = []): ActualizarTipoDocumentoDto
 {
     $dados = array_merge([

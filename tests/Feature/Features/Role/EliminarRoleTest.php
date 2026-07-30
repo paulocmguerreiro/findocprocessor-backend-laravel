@@ -16,7 +16,7 @@ describe('autenticado como admin', function (): void {
     beforeEach(fn (): User => criarEAutenticarAdmin());
 
     it('elimina role personalizado e devolve 204', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
         Activity::query()->delete();
 
         $this->deleteJson("/api/roles/{$role->id}")->assertNoContent();
@@ -24,7 +24,7 @@ describe('autenticado como admin', function (): void {
         $this->assertDatabaseMissing('roles', ['name' => 'editor']);
 
         expect(Activity::count())->toBe(1)
-            ->and(Activity::query()->first()->event)->toBe('deleted');
+            ->and(Activity::query()->firstOrFail()->event)->toBe('deleted');
     });
 
     it('devolve 422 ao tentar eliminar role admin', function (): void {
@@ -42,7 +42,7 @@ describe('autenticado como admin', function (): void {
 
 it('utilizador sem roles.eliminar recebe 403', function (): void {
     criarEAutenticarUtilizador();
-    $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+    $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
     Activity::query()->delete();
 
     $this->deleteJson("/api/roles/{$role->id}")->assertForbidden();
@@ -51,7 +51,7 @@ it('utilizador sem roles.eliminar recebe 403', function (): void {
 });
 
 it('guest sem token recebe 401', function (): void {
-    $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+    $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
 
     $this->deleteJson("/api/roles/{$role->id}")->assertUnauthorized();
 });

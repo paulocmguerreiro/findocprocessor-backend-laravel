@@ -43,8 +43,7 @@ describe('Casts', function (): void {
     it('cast estado para EstadoDocumento enum', function (): void {
         $documento = Documento::factory()->make(['estado' => EstadoDocumento::AnaliseIaLocal]);
 
-        expect($documento->estado)->toBeInstanceOf(EstadoDocumento::class)
-            ->and($documento->estado)->toBe(EstadoDocumento::AnaliseIaLocal);
+        expect($documento->estado)->toBe(EstadoDocumento::AnaliseIaLocal);
     });
 
     it('cast valor para string decimal com 2 casas', function (): void {
@@ -68,7 +67,7 @@ describe('Relações', function (): void {
         $documento = Documento::factory()->create(['id_fornecedor' => $fornecedor->id]);
 
         expect($documento->fornecedor)->toBeInstanceOf(Entidade::class)
-            ->and($documento->fornecedor->id)->toBe($fornecedor->id);
+            ->and($documento->fornecedor?->id)->toBe($fornecedor->id);
     });
 
     it('belongsTo responsavel (User)', function (): void {
@@ -76,7 +75,7 @@ describe('Relações', function (): void {
         $documento = Documento::factory()->create(['id_responsavel' => $responsavel->id]);
 
         expect($documento->responsavel)->toBeInstanceOf(User::class)
-            ->and($documento->responsavel->id)->toBe($responsavel->id);
+            ->and($documento->responsavel?->id)->toBe($responsavel->id);
     });
 
     it('preserva id_responsavel quando o utilizador é soft-deleted (restrictOnDelete)', function (): void {
@@ -85,7 +84,7 @@ describe('Relações', function (): void {
 
         $responsavel->delete(); // soft delete — a autoria é preservada
 
-        expect($documento->fresh()->id_responsavel)->toBe($responsavel->id);
+        expect($documento->refresh()->id_responsavel)->toBe($responsavel->id);
     });
 
     it('belongsTo cliente (Entidade)', function (): void {
@@ -93,7 +92,7 @@ describe('Relações', function (): void {
         $documento = Documento::factory()->create(['id_cliente' => $cliente->id]);
 
         expect($documento->cliente)->toBeInstanceOf(Entidade::class)
-            ->and($documento->cliente->id)->toBe($cliente->id);
+            ->and($documento->cliente?->id)->toBe($cliente->id);
     });
 
     it('belongsTo categoria (CategoriaDocumento)', function (): void {
@@ -101,7 +100,7 @@ describe('Relações', function (): void {
         $documento = Documento::factory()->create(['id_categoria' => $categoria->id]);
 
         expect($documento->categoria)->toBeInstanceOf(CategoriaDocumento::class)
-            ->and($documento->categoria->id)->toBe($categoria->id);
+            ->and($documento->categoria?->id)->toBe($categoria->id);
     });
 
     it('fornecedor() carrega entidade inactiva (withTrashed)', function (): void {
@@ -110,8 +109,8 @@ describe('Relações', function (): void {
 
         $fornecedor->delete();
 
-        expect($documento->fresh()->fornecedor)->toBeInstanceOf(Entidade::class)
-            ->and($documento->fresh()->fornecedor->id)->toBe($fornecedor->id);
+        expect($documento->refresh()->fornecedor)->toBeInstanceOf(Entidade::class)
+            ->and($documento->refresh()->fornecedor?->id)->toBe($fornecedor->id);
     });
 
     it('cliente() carrega entidade inactiva (withTrashed)', function (): void {
@@ -120,8 +119,8 @@ describe('Relações', function (): void {
 
         $cliente->delete();
 
-        expect($documento->fresh()->cliente)->toBeInstanceOf(Entidade::class)
-            ->and($documento->fresh()->cliente->id)->toBe($cliente->id);
+        expect($documento->refresh()->cliente)->toBeInstanceOf(Entidade::class)
+            ->and($documento->refresh()->cliente?->id)->toBe($cliente->id);
     });
 
     it('categoria() carrega categoria inactiva (withTrashed)', function (): void {
@@ -130,8 +129,8 @@ describe('Relações', function (): void {
 
         $categoria->delete();
 
-        expect($documento->fresh()->categoria)->toBeInstanceOf(CategoriaDocumento::class)
-            ->and($documento->fresh()->categoria->id)->toBe($categoria->id);
+        expect($documento->refresh()->categoria)->toBeInstanceOf(CategoriaDocumento::class)
+            ->and($documento->refresh()->categoria?->id)->toBe($categoria->id);
     });
 
     it('extracao é null quando o documento nunca entrou no pipeline de extracao', function (): void {
@@ -145,7 +144,7 @@ describe('Relações', function (): void {
         $extracao = ExtracaoDocumento::factory()->for($documento, 'documento')->create();
 
         expect($documento->extracao)->toBeInstanceOf(ExtracaoDocumento::class)
-            ->and($documento->extracao->id)->toBe($extracao->id);
+            ->and($documento->extracao?->id)->toBe($extracao->id);
     });
 });
 

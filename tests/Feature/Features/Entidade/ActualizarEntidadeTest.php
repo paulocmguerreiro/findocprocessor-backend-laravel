@@ -34,11 +34,11 @@ describe('autenticado', function (): void {
 
         $this->assertDatabaseHas('entidades', ['id' => $entidade->id, 'nome' => 'Nome Actualizado']);
 
-        $actividade = Activity::query()->first();
+        $actividade = Activity::query()->firstOrFail();
         expect(Activity::count())->toBe(1)
             ->and($actividade->event)->toBe('updated')
-            ->and($actividade->properties->get('attributes'))->not->toHaveKey('nif')
-            ->and($actividade->properties->get('old'))->not->toHaveKey('nif');
+            ->and(propriedadesAtividade($actividade, 'attributes'))->not->toHaveKey('nif')
+            ->and(propriedadesAtividade($actividade, 'old'))->not->toHaveKey('nif');
     });
 
     it('actualizar com e_empresa_aplicacao=true remove marcação anterior e força flags', function (): void {

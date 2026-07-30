@@ -38,7 +38,7 @@ describe('autenticado', function (): void {
         $resultado = app(ListarDocumentosAction::class)
             ->handle(15, CampoOrdenacaoDocumentos::DataDocumento, DirecaoOrdenacao::Asc);
 
-        $datas = $resultado->getCollection()->map(fn (Documento $d): string => $d->data_documento->format('Y-m-d'))->all();
+        $datas = $resultado->getCollection()->map(fn (Documento $d): string => $d->data_documento?->format('Y-m-d') ?? '')->all();
 
         expect($datas)->toBe(['2026-01-01', '2026-02-01', '2026-03-01']);
     });

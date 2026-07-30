@@ -24,8 +24,7 @@ it('devolve a referência do ficheiro quando existe no disco', function (): void
 
     $referencia = app(DescarregarDocumentoAction::class)->handle($documento);
 
-    expect($referencia)->toBeInstanceOf(FicheiroDocumentoDto::class)
-        ->and($referencia->disco)->toBe($documento->disco_storage)
+    expect($referencia->disco)->toBe($documento->disco_storage)
         ->and($referencia->nomeStorage)->toBe($documento->nome_ficheiro_storage)
         ->and($referencia->nomeOriginal)->toBe($documento->nome_ficheiro_original);
 });

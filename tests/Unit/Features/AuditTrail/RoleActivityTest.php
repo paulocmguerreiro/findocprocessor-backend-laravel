@@ -12,9 +12,9 @@ pest()->use(RefreshDatabase::class);
 beforeEach(fn () => Activity::query()->delete());
 
 it('regista actividade created ao criar role', function (): void {
-    $role = Role::create(['name' => 'gestor']);
+    $role = Role::query()->create(['name' => 'gestor']);
 
-    $actividade = Activity::query()->first();
+    $actividade = Activity::query()->firstOrFail();
 
     expect(Activity::count())->toBe(1)
         ->and($actividade->event)->toBe('created')
@@ -23,21 +23,21 @@ it('regista actividade created ao criar role', function (): void {
 });
 
 it('regista actividade updated com valores antigos e novos', function (): void {
-    $role = Role::create(['name' => 'gestor']);
+    $role = Role::query()->create(['name' => 'gestor']);
     Activity::query()->delete();
 
     $role->update(['name' => 'gestor-senior']);
 
-    $actividade = Activity::query()->first();
+    $actividade = Activity::query()->firstOrFail();
 
     expect(Activity::count())->toBe(1)
         ->and($actividade->event)->toBe('updated')
-        ->and($actividade->properties->get('attributes')['name'])->toBe('gestor-senior')
-        ->and($actividade->properties->get('old')['name'])->toBe('gestor');
+        ->and(propriedadesAtividade($actividade, 'attributes')['name'])->toBe('gestor-senior')
+        ->and(propriedadesAtividade($actividade, 'old')['name'])->toBe('gestor');
 });
 
 it('não regista actividade quando update não altera nada', function (): void {
-    $role = Role::create(['name' => 'gestor']);
+    $role = Role::query()->create(['name' => 'gestor']);
     Activity::query()->delete();
 
     $role->save();
@@ -46,13 +46,13 @@ it('não regista actividade quando update não altera nada', function (): void {
 });
 
 it('regista actividade deleted ao eliminar role', function (): void {
-    $role = Role::create(['name' => 'gestor']);
+    $role = Role::query()->create(['name' => 'gestor']);
     Activity::query()->delete();
 
     $role->delete();
 
     expect(Activity::count())->toBe(1)
-        ->and(Activity::query()->first()->event)->toBe('deleted');
+        ->and(Activity::query()->firstOrFail()->event)->toBe('deleted');
 });
 
 it('faz rollback do log quando excepção ocorre na transação', function (): void {
@@ -61,7 +61,7 @@ it('faz rollback do log quando excepção ocorre na transação', function (): v
     });
 
     try {
-        DB::transaction(fn () => Role::create(['name' => 'gestor']));
+        DB::transaction(fn () => Role::query()->create(['name' => 'gestor']));
     } catch (RuntimeException) {
         // esperado — a transação faz rollback
     }
