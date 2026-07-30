@@ -51,7 +51,7 @@ Acção com menos de 3 artefactos próprios fica como ficheiro solto, não pasta
 
 Código de domínio em **Português de Portugal** (classes, métodos, variáveis, enums); inglês apenas quando o framework impõe o nome (`handle()`, `Controller`, `->where()`, etc.). Métodos em VERBO+Intenção, variáveis em NOME+Intenção[+Escala], FKs em `id_<entidade>`, enums em TitleCase PT.
 
-A grafia do português segue o **Acordo Ortográfico de 1990 (AO90)** — `projeto`, `ação`, `atualizar`, `diretamente` (nunca `projecto`/`acção`/`actualizar`) — em toda a escrita: identificadores, comentários, documentação e mensagens de commit/PR. O legado pré-AO90 (docs e código) migra por tarefa dedicada, não pela regra do escuteiro (WRN-041).
+A grafia do português segue o **Acordo Ortográfico de 1990 (AO90)** — `projeto`, `ação`, `atualizar`, `diretamente` (nunca `projecto`/`acção`/`actualizar`) — em toda a escrita: identificadores, comentários, documentação e mensagens de commit/PR. Texto novo é **sempre** AO90, mesmo quando acrescentado a um ficheiro legado — não se acompanha a grafia antiga do ficheiro; apenas a migração em massa do legado pré-AO90 já existente é tarefa dedicada, não pela regra do escuteiro (WRN-041).
 
 > Detalhe (tabela PT/EN, grafia AO90, exemplos de métodos, variáveis, FKs e enums): `docs/system_spec/02-shared/convencoes-nomenclatura.md`
 
