@@ -37,7 +37,7 @@ describe('autenticado como admin', function (): void {
         $this->assertDatabaseHas('roles', ['name' => 'editor']);
 
         expect(Activity::count())->toBe(1)
-            ->and(Activity::query()->first()->event)->toBe('created');
+            ->and(Activity::query()->firstOrFail()->event)->toBe('created');
     });
 
     it('devolve 422 quando nome já existe', function (): void {

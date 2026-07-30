@@ -32,12 +32,12 @@ describe('como admin', function (): void {
         app(EliminarUtilizadorAction::class)->handle($alvo);
 
         $this->assertSoftDeleted('users', ['id' => $alvo->id]);
-        expect($alvo->fresh()->deleted_at)->not->toBeNull();
+        expect($alvo->refresh()->deleted_at)->not->toBeNull();
         $this->assertDatabaseMissing('personal_access_tokens', ['tokenable_id' => $alvo->id]);
     });
 
     it('impede a auto-eliminação com DomainException', function (): void {
-        $eu = auth()->user();
+        $eu = utilizadorAutenticado();
 
         expect(fn () => app(EliminarUtilizadorAction::class)->handle($eu))
             ->toThrow(DomainException::class);

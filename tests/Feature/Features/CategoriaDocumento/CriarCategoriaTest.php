@@ -45,8 +45,8 @@ describe('autenticado', function (): void {
         $this->assertDatabaseHas('categorias_documento', ['slug' => 'fatura-de-fornecedor']);
 
         expect(Activity::count())->toBe(1)
-            ->and(Activity::query()->first()->event)->toBe('created')
-            ->and(Activity::query()->first()->causer_id)->not->toBeNull();
+            ->and(Activity::query()->firstOrFail()->event)->toBe('created')
+            ->and(Activity::query()->firstOrFail()->causer_id)->not->toBeNull();
     });
 
     it('devolve 422 quando o slug já existe', function (): void {

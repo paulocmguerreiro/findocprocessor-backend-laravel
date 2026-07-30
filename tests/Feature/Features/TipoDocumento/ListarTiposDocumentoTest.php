@@ -44,7 +44,7 @@ describe('autenticado', function (): void {
                 'meta' => ['per_page', 'next_cursor', 'prev_cursor', 'path'],
             ]);
 
-        $item = collect($resposta->json('data'))->firstWhere('id', $tipoDocumento->id);
+        $item = itemPorId($resposta, 'data', $tipoDocumento->id);
         expect($item['categoria'])->toMatchArray([
             'id' => $categoria->id,
             'nome' => 'Categoria Listagem',
@@ -66,15 +66,13 @@ describe('autenticado', function (): void {
         TipoDocumento::factory()->count(5)->create();
 
         $pagina1 = $this->getJson('/api/tipos-documento?per_page=2&sort=nome')->assertOk();
-        $idsPagina1 = $pagina1->json('data.*.id');
+        $idsPagina1 = jsonListaStrings($pagina1, 'data.*.id');
 
-        $nextUrl = $pagina1->json('links.next');
-        expect($nextUrl)->not->toBeNull();
+        expect($pagina1->json('links.next'))->not->toBeNull();
 
-        parse_str((string) parse_url((string) $nextUrl, PHP_URL_QUERY), $params);
-        $pagina2 = $this->getJson('/api/tipos-documento?per_page=2&sort=nome&cursor='.$params['cursor'])->assertOk();
+        $pagina2 = $this->getJson('/api/tipos-documento?per_page=2&sort=nome&cursor='.cursorSeguinte($pagina1))->assertOk();
 
-        expect(array_intersect($idsPagina1, $pagina2->json('data.*.id')))->toBeEmpty();
+        expect(array_intersect($idsPagina1, jsonListaStrings($pagina2, 'data.*.id')))->toBeEmpty();
     });
 
     it('devolve 422 com per_page acima do máximo', function (): void {

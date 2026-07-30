@@ -16,8 +16,8 @@ describe('autenticado como admin', function (): void {
             'role' => 'admin',
         ])->assertNoContent();
 
-        expect($alvo->fresh()->hasRole('admin'))->toBeTrue()
-            ->and($alvo->fresh()->hasRole('utilizador'))->toBeFalse();
+        expect($alvo->refresh()->hasRole('admin'))->toBeTrue()
+            ->and($alvo->refresh()->hasRole('utilizador'))->toBeFalse();
     });
 
     it('devolve 422 quando role não existe', function (): void {
@@ -46,7 +46,7 @@ describe('autenticado como admin', function (): void {
             'role' => 'utilizador',
         ])->assertUnprocessable();
 
-        expect($admin->fresh()->hasRole('admin'))->toBeTrue();
+        expect($admin->refresh()->hasRole('admin'))->toBeTrue();
     });
 
     it('devolve 404 quando utilizador não existe', function (): void {

@@ -11,6 +11,10 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(fn () => Cache::tags(['utilizadores'])->flush());
 
+/**
+ * @param  array<string, mixed>  $sobrepor
+ * @return array<string, mixed>
+ */
 function payloadUtilizadorValido(array $sobrepor = []): array
 {
     return array_merge([

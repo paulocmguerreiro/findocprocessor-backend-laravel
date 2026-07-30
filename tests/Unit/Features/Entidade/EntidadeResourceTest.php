@@ -37,9 +37,9 @@ describe('EntidadeResource', function (): void {
         $entidade = Entidade::factory()->empresaAplicacao()->make();
         $resultado = new EntidadeResource($entidade)->toArray(new Request);
 
-        expect($resultado['e_cliente'])->toBeBool()
-            ->and($resultado['e_fornecedor'])->toBeBool()
-            ->and($resultado['e_empresa_aplicacao'])->toBeBool();
+        expect($resultado['e_cliente'])->toBeTrue()
+            ->and($resultado['e_fornecedor'])->toBeTrue()
+            ->and($resultado['e_empresa_aplicacao'])->toBeTrue();
     });
 
     it('deleted_at é null quando a entidade está activa', function (): void {

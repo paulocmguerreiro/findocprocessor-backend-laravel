@@ -14,7 +14,7 @@ describe('como admin', function (): void {
     beforeEach(fn () => $this->actingAs(criarAdmin()));
 
     it('sync de permissões substitui todas as anteriores', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
         $role->givePermissionTo(['entidades.ver', 'entidades.criar']);
 
         $dto = new ActualizarRoleDto(nome: null, permissoes: ['categorias-documento.ver']);
@@ -22,11 +22,11 @@ describe('como admin', function (): void {
         $resultado = (new ActualizarRoleAction)->handle($role, $dto);
 
         expect($resultado->permissions)->toHaveCount(1)
-            ->and($resultado->permissions->first()->name)->toBe('categorias-documento.ver');
+            ->and($resultado->permissions->firstOrFail()->name)->toBe('categorias-documento.ver');
     });
 
     it('actualiza nome quando $dados->nome não é null', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
 
         $dto = new ActualizarRoleDto(nome: 'revisor', permissoes: ['entidades.ver']);
 
@@ -37,7 +37,7 @@ describe('como admin', function (): void {
     });
 
     it('não altera nome quando $dados->nome é null', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
 
         $dto = new ActualizarRoleDto(nome: null, permissoes: ['entidades.ver']);
 
@@ -51,7 +51,7 @@ describe('sem permissão', function (): void {
     beforeEach(fn () => $this->actingAs(criarUtilizador()));
 
     it('lança AuthorizationException quando utilizador não tem roles.actualizar', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
         $dto = new ActualizarRoleDto(nome: null, permissoes: []);
 
         expect(fn (): Role => (new ActualizarRoleAction)->handle($role, $dto))
@@ -62,7 +62,7 @@ describe('sem permissão', function (): void {
 it('exige utilizador autenticado (guest é rejeitado)', function (): void {
     auth()->logout();
 
-    $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+    $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
     $dto = new ActualizarRoleDto(nome: null, permissoes: []);
 
     expect(fn (): Role => (new ActualizarRoleAction)->handle($role, $dto))

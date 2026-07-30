@@ -16,21 +16,19 @@ describe('como admin', function (): void {
     beforeEach(fn () => $this->actingAs(criarAdmin()));
 
     it('devolve roles paginados com as permissões carregadas', function (): void {
-        $role = Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
         $role->givePermissionTo('entidades.ver');
 
         $resultado = app(ListarRolesAction::class)->handle(15, CampoOrdenacaoRoles::Nome, DirecaoOrdenacao::Asc);
-        $editor = $resultado->getCollection()->firstWhere('name', 'editor');
+        $editor = $resultado->getCollection()->where('name', 'editor')->sole();
 
-        expect($resultado)->toBeInstanceOf(CursorPaginator::class)
-            ->and($editor)->not->toBeNull()
-            ->and($editor->relationLoaded('permissions'))->toBeTrue()
+        expect($editor->relationLoaded('permissions'))->toBeTrue()
             ->and($editor->permissions->pluck('name')->all())->toContain('entidades.ver');
     });
 
     it('respeita o per_page na paginação por cursor', function (): void {
         // admin e utilizador já existem (seed); criar mais um garante mais do que o per_page.
-        Role::create(['name' => 'editor', 'guard_name' => 'web']);
+        Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
 
         $resultado = app(ListarRolesAction::class)->handle(2, CampoOrdenacaoRoles::Nome, DirecaoOrdenacao::Asc);
 

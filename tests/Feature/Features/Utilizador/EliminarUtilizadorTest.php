@@ -36,7 +36,7 @@ describe('autenticado com permissão', function (): void {
     });
 
     it('impede a auto-eliminação com 422', function (): void {
-        $eu = auth()->user();
+        $eu = utilizadorAutenticado();
 
         $this->deleteJson("/api/utilizadores/{$eu->id}")
             ->assertUnprocessable();

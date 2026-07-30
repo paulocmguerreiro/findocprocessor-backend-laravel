@@ -38,8 +38,7 @@ describe('Casts', function (): void {
     it('cast posicao_empresa_mae para PosicaoEmpresaMae enum', function (): void {
         $tipoDocumento = TipoDocumento::factory()->make(['posicao_empresa_mae' => 'fornecedor']);
 
-        expect($tipoDocumento->posicao_empresa_mae)->toBeInstanceOf(PosicaoEmpresaMae::class)
-            ->and($tipoDocumento->posicao_empresa_mae)->toBe(PosicaoEmpresaMae::Fornecedor);
+        expect($tipoDocumento->posicao_empresa_mae)->toBe(PosicaoEmpresaMae::Fornecedor);
     });
 
     it('cast dos 4 campos espera_* para boolean', function (): void {
@@ -65,7 +64,7 @@ describe('Relações', function (): void {
         $tipoDocumento = TipoDocumento::factory()->create(['id_categoria' => $categoria->id]);
 
         expect($tipoDocumento->categoria)->toBeInstanceOf(CategoriaDocumento::class)
-            ->and($tipoDocumento->categoria->id)->toBe($categoria->id);
+            ->and($tipoDocumento->categoria?->id)->toBe($categoria->id);
     });
 
     it('categoria() carrega categoria inactiva (withTrashed)', function (): void {
@@ -74,8 +73,8 @@ describe('Relações', function (): void {
 
         $categoria->delete();
 
-        expect($tipoDocumento->fresh()->categoria)->toBeInstanceOf(CategoriaDocumento::class)
-            ->and($tipoDocumento->fresh()->categoria->id)->toBe($categoria->id);
+        expect($tipoDocumento->refresh()->categoria)->toBeInstanceOf(CategoriaDocumento::class)
+            ->and($tipoDocumento->refresh()->categoria?->id)->toBe($categoria->id);
     });
 });
 
@@ -101,8 +100,8 @@ describe('Factory — base', function (): void {
     it('cria instância válida', function (): void {
         $tipoDocumento = TipoDocumento::factory()->make();
 
-        expect($tipoDocumento->nome)->toBeString()->not->toBeEmpty()
-            ->and($tipoDocumento->descricao)->toBeString()->not->toBeEmpty()
+        expect($tipoDocumento->nome)->not->toBeEmpty()
+            ->and($tipoDocumento->descricao)->not->toBeEmpty()
             ->and($tipoDocumento->posicao_empresa_mae)->toBeInstanceOf(PosicaoEmpresaMae::class)
             ->and($tipoDocumento->espera_data_documento)->toBeTrue()
             ->and($tipoDocumento->espera_fornecedor)->toBeTrue()

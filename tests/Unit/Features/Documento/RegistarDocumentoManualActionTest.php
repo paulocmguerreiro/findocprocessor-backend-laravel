@@ -31,6 +31,9 @@ beforeEach(function (): void {
     $this->actingAs(criarAdmin());
 });
 
+/**
+ * @param  array{idFornecedor?: string, idCliente?: string, idCategoria?: string, ficheiro?: UploadedFile}  $sobrepor
+ */
 function dtoManual(array $sobrepor = []): RegistarDocumentoManualDto
 {
     return new RegistarDocumentoManualDto(

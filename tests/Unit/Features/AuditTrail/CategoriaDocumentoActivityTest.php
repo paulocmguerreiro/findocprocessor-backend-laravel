@@ -16,7 +16,7 @@ beforeEach(fn () => Activity::query()->delete());
 it('regista actividade created ao criar', function (): void {
     $categoria = CategoriaDocumento::factory()->create();
 
-    $actividade = Activity::query()->first();
+    $actividade = Activity::query()->firstOrFail();
 
     expect(Activity::count())->toBe(1)
         ->and($actividade->event)->toBe('created')
@@ -30,12 +30,12 @@ it('regista actividade updated com valores antigos e novos', function (): void {
 
     $categoria->update(['nome' => 'Alterado']);
 
-    $actividade = Activity::query()->first();
+    $actividade = Activity::query()->firstOrFail();
 
     expect(Activity::count())->toBe(1)
         ->and($actividade->event)->toBe('updated')
-        ->and($actividade->properties->get('attributes')['nome'])->toBe('Alterado')
-        ->and($actividade->properties->get('old')['nome'])->toBe('Original');
+        ->and(propriedadesAtividade($actividade, 'attributes')['nome'])->toBe('Alterado')
+        ->and(propriedadesAtividade($actividade, 'old')['nome'])->toBe('Original');
 });
 
 it('não regista actividade quando update não altera nada', function (): void {
@@ -54,7 +54,7 @@ it('regista actividade deleted ao eliminar', function (): void {
     $categoria->delete();
 
     expect(Activity::count())->toBe(1)
-        ->and(Activity::query()->first()->event)->toBe('deleted');
+        ->and(Activity::query()->firstOrFail()->event)->toBe('deleted');
 });
 
 it('faz rollback do log quando excepção ocorre na transação', function (): void {

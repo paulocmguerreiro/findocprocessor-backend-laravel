@@ -37,11 +37,10 @@ describe('como admin', function (): void {
 
         app(AnonimizarUtilizadorAction::class)->handle($alvo);
 
-        $registo = Activity::query()->where('event', 'rgpd.anonimizacao')->first();
+        $registo = Activity::query()->where('event', 'rgpd.anonimizacao')->firstOrFail();
 
         // O evento manual não carrega quaisquer propriedades (sem PII).
-        expect($registo)->not->toBeNull()
-            ->and($registo->properties->toArray())->toBe([]);
+        expect($registo->properties?->toArray() ?? [])->toBe([]);
 
         // saveQuietly() suprime o evento 'updated' automático que registaria
         // old.name/old.email (PII) durante a substituição de dados.
@@ -50,7 +49,7 @@ describe('como admin', function (): void {
     });
 
     it('lança DomainException na auto-anonimização', function (): void {
-        $eu = auth()->user();
+        $eu = utilizadorAutenticado();
 
         expect(fn () => app(AnonimizarUtilizadorAction::class)->handle($eu))
             ->toThrow(DomainException::class, 'Não é possível anonimizar o próprio utilizador.');

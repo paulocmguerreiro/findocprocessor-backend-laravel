@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Features\Documento\Corrigir\CorrigirDocumentoDto;
 use Illuminate\Support\Carbon;
 
+/**
+ * @param  array{idFornecedor?: string, idCliente?: string, idCategoria?: string, valor?: float, dataDocumento?: DateTimeInterface}  $sobrepor
+ */
 function dtoCorrigir(array $sobrepor = []): CorrigirDocumentoDto
 {
     return new CorrigirDocumentoDto(

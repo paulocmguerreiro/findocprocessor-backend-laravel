@@ -37,7 +37,7 @@ describe('autenticado com permissão', function (): void {
             'email' => $alvo->email,
         ])->assertOk();
 
-        expect($alvo->fresh()->password)->toBe($hashOriginal);
+        expect($alvo->refresh()->password)->toBe($hashOriginal);
     });
 
     it('com password actualiza-a de forma protegida', function (): void {
@@ -50,7 +50,7 @@ describe('autenticado com permissão', function (): void {
             'password_confirmation' => 'NovaPass1!',
         ])->assertOk();
 
-        $actualizado = $alvo->fresh();
+        $actualizado = $alvo->refresh();
         expect($actualizado->password)->not->toBe('NovaPass1!')
             ->and(Hash::check('NovaPass1!', $actualizado->password))->toBeTrue();
     });

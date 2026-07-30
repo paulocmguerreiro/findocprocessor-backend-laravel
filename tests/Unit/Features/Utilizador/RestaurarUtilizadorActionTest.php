@@ -20,7 +20,6 @@ describe('como admin', function (): void {
 
         $restaurado = app(RestaurarUtilizadorAction::class)->handle($alvo);
 
-        expect($restaurado)->toBeInstanceOf(User::class);
         $this->assertNotSoftDeleted('users', ['id' => $alvo->id]);
     });
 

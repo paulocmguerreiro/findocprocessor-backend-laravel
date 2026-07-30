@@ -34,9 +34,9 @@ describe('Casts', function (): void {
             'e_empresa_aplicacao' => true,
         ]);
 
-        expect($entidade->e_cliente)->toBeBool()
-            ->and($entidade->e_fornecedor)->toBeBool()
-            ->and($entidade->e_empresa_aplicacao)->toBeBool();
+        expect($entidade->e_cliente)->toBeTrue()
+            ->and($entidade->e_fornecedor)->toBeFalse()
+            ->and($entidade->e_empresa_aplicacao)->toBeTrue();
     });
 });
 

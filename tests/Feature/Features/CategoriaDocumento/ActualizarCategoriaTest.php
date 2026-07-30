@@ -15,6 +15,10 @@ pest()->use(RefreshDatabase::class);
 // Os seeds de roles deixam actividade persistente fora da transação do teste.
 beforeEach(fn () => Activity::query()->delete());
 
+/**
+ * @param  array<string, mixed>  $sobrepor
+ * @return array<string, mixed>
+ */
 function payloadActualizar(array $sobrepor = []): array
 {
     return array_merge([
@@ -55,7 +59,7 @@ describe('autenticado', function (): void {
         ]);
 
         expect(Activity::count())->toBe(1)
-            ->and(Activity::query()->first()->event)->toBe('updated');
+            ->and(Activity::query()->firstOrFail()->event)->toBe('updated');
     });
 
     it('devolve 404 quando a categoria não existe', function (): void {

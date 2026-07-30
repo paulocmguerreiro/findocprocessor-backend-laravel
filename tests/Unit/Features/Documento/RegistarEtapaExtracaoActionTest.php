@@ -20,8 +20,7 @@ it('regista o primeiro passo: cria extracoes_documento + EtapaDocumento com resu
 
     $resultado = app(RegistarEtapaExtracaoAction::class)->handle($documento, $dados);
 
-    expect($resultado)->toBeInstanceOf(ExtracaoDocumento::class)
-        ->and($resultado->texto_extraido)->toBe('conteúdo ocr');
+    expect($resultado->texto_extraido)->toBe('conteúdo ocr');
 
     $this->assertDatabaseCount('extracoes_documento', 1);
     $this->assertDatabaseHas('etapas_documento', [
@@ -108,5 +107,5 @@ it('não exige utilizador autenticado (acção de sistema, sem Gate)', function 
         new RegistarEtapaExtracaoDto(ResultadoEtapa::EmCurso),
     );
 
-    expect($resultado)->toBeInstanceOf(ExtracaoDocumento::class);
+    expect($resultado->id_documento)->toBe($documento->id);
 });

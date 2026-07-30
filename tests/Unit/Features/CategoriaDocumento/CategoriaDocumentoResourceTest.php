@@ -37,7 +37,6 @@ describe('CategoriaDocumentoResource', function (): void {
         $resultado = new CategoriaDocumentoResource($categoria)->toArray(new Request);
 
         expect($resultado['tipo_movimento'])
-            ->toBeString()
             ->toBe(TipoMovimento::Debito->value);
     });
 

@@ -14,7 +14,7 @@ pest()->use(RefreshDatabase::class);
 
 describe('novo()', function (): void {
     it('devolve uma instância própria (fluente)', function (): void {
-        expect(PromptBuilder::novo())->toBeInstanceOf(PromptBuilder::class);
+        expect(PromptBuilder::novo())->not->toBe(PromptBuilder::novo());
     });
 });
 
@@ -64,6 +64,9 @@ describe('comInstrucoesExtracao()', function (): void {
 
     it('produz sempre instrucoesBase primeiro, independentemente da ordem de chamada', function (): void {
         $instrucoesBase = trim((string) file_get_contents(app_path('Shared/Prompts/base_instructions.txt')));
+        if ($instrucoesBase === '') {
+            throw new RuntimeException('base_instructions.txt está vazio');
+        }
 
         $promptOrdemNormal = PromptBuilder::novo()->comInstrucoesBase()->comInstrucoesExtracao()->construir();
         $promptOrdemInvertida = PromptBuilder::novo()->comInstrucoesExtracao()->comInstrucoesBase()->construir();

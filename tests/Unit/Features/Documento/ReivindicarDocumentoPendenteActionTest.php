@@ -21,8 +21,8 @@ it('reivindica um Documento Pendente, triando-o (scan desligado em teste) até A
     $resultado = app(ReivindicarDocumentoPendenteAction::class)->handle();
 
     expect($resultado)->not->toBeNull()
-        ->and($resultado->id)->toBe($documento->id)
-        ->and($resultado->estado)->toBe(EstadoDocumento::AnaliseTexto);
+        ->and($resultado?->id)->toBe($documento->id)
+        ->and($resultado?->estado)->toBe(EstadoDocumento::AnaliseTexto);
 });
 
 it('devolve null quando não há Documentos Pendentes', function (): void {

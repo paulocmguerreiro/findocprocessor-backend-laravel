@@ -24,7 +24,7 @@ describe('Model', function (): void {
     it('cast tipo_movimento para TipoMovimento enum', function (): void {
         $modelo = CategoriaDocumento::factory()->make(['tipo_movimento' => 'debito']);
 
-        expect($modelo->tipo_movimento)->toBeInstanceOf(TipoMovimento::class);
+        expect($modelo->tipo_movimento)->toBe(TipoMovimento::Debito);
     });
 
     it('tem timestamps', function (): void {
@@ -38,8 +38,8 @@ describe('Factory — base', function (): void {
     it('cria instância válida', function (): void {
         $categoria = CategoriaDocumento::factory()->make();
 
-        expect($categoria->nome)->toBeString()->not->toBeEmpty()
-            ->and($categoria->slug)->toBeString()->not->toBeEmpty()
+        expect($categoria->nome)->not->toBeEmpty()
+            ->and($categoria->slug)->not->toBeEmpty()
             ->and($categoria->tipo_movimento)->toBeInstanceOf(TipoMovimento::class);
     });
 });

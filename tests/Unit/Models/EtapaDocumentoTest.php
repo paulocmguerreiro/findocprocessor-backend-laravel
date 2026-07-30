@@ -8,8 +8,9 @@ use App\Models\User;
 use App\Shared\Enums\EstadoDocumento;
 use App\Shared\Enums\ResultadoEtapa;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
+
+pest()->use(RefreshDatabase::class);
 
 describe('Model', function (): void {
     it('tem uuid como chave primária', function (): void {
@@ -34,40 +35,39 @@ describe('Append-only', function (): void {
     it('não tem coluna updated_at', function (): void {
         expect(Schema::hasColumn('etapas_documento', 'updated_at'))->toBeFalse()
             ->and(Schema::hasColumn('etapas_documento', 'created_at'))->toBeTrue();
-    })->uses(RefreshDatabase::class);
+    });
 
     it('define UPDATED_AT a null', function (): void {
-        expect(EtapaDocumento::UPDATED_AT)->toBeNull();
+        expect((new EtapaDocumento)->getUpdatedAtColumn())->toBeNull();
     });
 
     it('preenche apenas created_at ao criar', function (): void {
         $etapa = EtapaDocumento::factory()->create();
 
-        expect($etapa->created_at)->toBeInstanceOf(Carbon::class)
-            ->and($etapa->getAttributes())->not->toHaveKey('updated_at');
-    })->uses(RefreshDatabase::class);
+        expect($etapa->getAttributes())->toHaveKey('created_at')
+            ->not->toHaveKey('updated_at');
+    });
 });
 
 describe('Casts', function (): void {
     it('cast estado para EstadoDocumento enum', function (): void {
         $etapa = EtapaDocumento::factory()->make(['estado' => EstadoDocumento::Erro]);
 
-        expect($etapa->estado)->toBeInstanceOf(EstadoDocumento::class)
-            ->and($etapa->estado)->toBe(EstadoDocumento::Erro);
+        expect($etapa->estado)->toBe(EstadoDocumento::Erro);
     });
 
     it('resultado é null numa linha de negócio (transição pura)', function (): void {
         $etapa = EtapaDocumento::factory()->create();
 
         expect($etapa->resultado)->toBeNull();
-    })->uses(RefreshDatabase::class);
+    });
 
     it('cast resultado para enum numa linha de IA', function (): void {
         $etapa = EtapaDocumento::factory()->passoIa(ResultadoEtapa::Falha)->create();
 
         expect($etapa->resultado)->toBeInstanceOf(ResultadoEtapa::class)
             ->and($etapa->resultado)->toBe(ResultadoEtapa::Falha);
-    })->uses(RefreshDatabase::class);
+    });
 });
 
 describe('Relações', function (): void {
@@ -77,8 +77,7 @@ describe('Relações', function (): void {
         $documento = Documento::factory()->create();
         $etapa = EtapaDocumento::factory()->create(['id_documento' => $documento->id]);
 
-        expect($etapa->documento)->toBeInstanceOf(Documento::class)
-            ->and($etapa->documento->id)->toBe($documento->id);
+        expect($etapa->documento->id)->toBe($documento->id);
     });
 
     it('belongsTo utilizador', function (): void {
@@ -86,7 +85,7 @@ describe('Relações', function (): void {
         $etapa = EtapaDocumento::factory()->create(['id_utilizador' => $utilizador->id]);
 
         expect($etapa->utilizador)->toBeInstanceOf(User::class)
-            ->and($etapa->utilizador->id)->toBe($utilizador->id);
+            ->and($etapa->utilizador?->id)->toBe($utilizador->id);
     });
 
     it('utilizador é null num passo automático', function (): void {
@@ -110,7 +109,7 @@ describe('Relações', function (): void {
 
         $utilizador->delete(); // soft delete — a autoria da etapa é preservada
 
-        expect($etapa->fresh()->id_utilizador)->toBe($utilizador->id);
+        expect($etapa->refresh()->id_utilizador)->toBe($utilizador->id);
     });
 });
 

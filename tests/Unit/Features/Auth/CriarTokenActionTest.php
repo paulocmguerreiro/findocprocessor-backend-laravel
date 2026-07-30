@@ -13,8 +13,8 @@ it('cria token com nome e ability api e devolve string', function (): void {
 
     $token = app(CriarTokenAction::class)->handle($utilizador, 'token-integracao');
 
-    expect($token)->toBeString()->not->toBeEmpty()
+    expect($token)->not->toBeEmpty()
         ->and($utilizador->tokens()->count())->toBe(1)
-        ->and($utilizador->tokens()->first()->name)->toBe('token-integracao')
-        ->and($utilizador->tokens()->first()->abilities)->toBe(['api']);
+        ->and($utilizador->tokens()->firstOrFail()->name)->toBe('token-integracao')
+        ->and($utilizador->tokens()->firstOrFail()->abilities)->toBe(['api']);
 });

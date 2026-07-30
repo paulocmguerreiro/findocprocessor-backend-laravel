@@ -7,8 +7,55 @@ parameters:
     paths:
         - app
         - database/factories
+        - tests
     stubFiles:
         - stubs/TesseractOCR.stub.php
+    excludePaths:
+        # Servidor ClamAV falso executado como subprocesso (não é lógica de teste,
+        # sem asserções, não é referenciado por tipo — corre via Process::run).
+        - tests/Support/fake_clamd.php
     parallel:
         maximumNumberOfProcesses: 1
     treatPhpDocTypesAsCertain: false
+    ignoreErrors:
+        # Fricção de framework irredutível — restrita a tests/ (nunca ao código de app).
+        # Mockery: o stub não declara os finalizadores fluentes (andReturnFalse/True/Self/
+        # Null...) no union ExpectationInterface|HigherOrderMessage devolvido por shouldReceive().
+        -
+            identifier: method.notFound
+            message: '#Call to an undefined method Mockery\\#'
+            paths:
+                - tests/*
+        # $this->artisan() está tipado PendingCommand|int; os assertX()/expectsX() só existem
+        # em PendingCommand — PHPStan não consegue estreitar o union.
+        -
+            identifier: method.nonObject
+            message: '#on Illuminate\\Testing\\PendingCommand\|int#'
+            paths:
+                - tests/*
+        # env() nos testes E2E lê toggles E2E_* que não vivem em config/.
+        -
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            paths:
+                - tests/E2E/*
+        # Facades em modo spy/fake (Log::spy() + shouldHaveReceived/shouldReceive/...):
+        # métodos do Mockery injectados em runtime, ausentes dos stubs estáticos das Facades.
+        -
+            identifier: staticMethod.notFound
+            message: '#Call to an undefined static method Illuminate\\Support\\Facades\\\w+::(should(Receive|HaveReceived|NotHaveReceived)|spy|allows|expects)\(\)#'
+            paths:
+                - tests/*
+        # Mocks de FormRequest passados a fromRequest(): Mockery::mock(X::class) é
+        # tipado Mockery\MockInterface (sem a intersecção com X), fricção do Mockery.
+        -
+            identifier: argument.type
+            message: '#::fromRequest\(\) expects .+, Mockery\\MockInterface given#'
+            paths:
+                - tests/*
+        # Métodos HTTP encaminhados pelo higher-order proxy do Pest (test()->post()/get()...):
+        # o proxy delega no TestCase em runtime mas não está tipado no stub do Pest.
+        -
+            identifier: method.notFound
+            message: '#Call to an undefined method Pest\\PendingCalls\\TestCall\|Pest\\Support\\HigherOrderTapProxy::#'
+            paths:
+                - tests/*

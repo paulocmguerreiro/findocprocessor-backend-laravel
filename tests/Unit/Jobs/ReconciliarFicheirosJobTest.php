@@ -29,8 +29,8 @@ it('ignora um documento preso cujo ficheiro está no disco correcto (coerente)',
 
     correrReconciliarFicheirosJob();
 
-    expect($documento->fresh()->disco_storage)->toBe('enviado')
-        ->and($documento->fresh()->nome_ficheiro_storage)->toBe($documento->nome_ficheiro_storage);
+    expect($documento->refresh()->disco_storage)->toBe('enviado')
+        ->and($documento->refresh()->nome_ficheiro_storage)->toBe($documento->nome_ficheiro_storage);
 });
 
 it('repõe disco_storage/nome_ficheiro_storage quando o ficheiro está localizado noutro disco', function (): void {
@@ -59,8 +59,8 @@ it('regista erro estruturado e não altera a BD quando o ficheiro não é encont
         ->once()
         ->withArgs(fn (string $mensagem, array $contexto): bool => $contexto['id_documento'] === $documento->id);
 
-    expect($documento->fresh()->disco_storage)->toBe('enviado')
-        ->and($documento->fresh()->nome_ficheiro_storage)->toBe($documento->nome_ficheiro_storage);
+    expect($documento->refresh()->disco_storage)->toBe('enviado')
+        ->and($documento->refresh()->nome_ficheiro_storage)->toBe($documento->nome_ficheiro_storage);
 });
 
 it('não toca em documentos dentro da janela do limiar', function (): void {
@@ -68,7 +68,7 @@ it('não toca em documentos dentro da janela do limiar', function (): void {
 
     correrReconciliarFicheirosJob();
 
-    expect($documento->fresh()->updated_at->equalTo($documento->updated_at))->toBeTrue();
+    expect($documento->refresh()->updated_at->equalTo($documento->updated_at))->toBeTrue();
 });
 
 it('reconcilia também um documento preso num estado transitório do disco entrada (AnaliseMalware)', function (): void {
@@ -77,8 +77,8 @@ it('reconcilia também um documento preso num estado transitório do disco entra
 
     correrReconciliarFicheirosJob();
 
-    expect($documento->fresh()->disco_storage)->toBe('entrada')
-        ->and($documento->fresh()->nome_ficheiro_storage)->toBe($documento->nome_ficheiro_storage);
+    expect($documento->refresh()->disco_storage)->toBe('entrada')
+        ->and($documento->refresh()->nome_ficheiro_storage)->toBe($documento->nome_ficheiro_storage);
 });
 
 it('não toca em documentos fora dos estados transitórios', function (): void {
@@ -86,5 +86,5 @@ it('não toca em documentos fora dos estados transitórios', function (): void {
 
     correrReconciliarFicheirosJob();
 
-    expect($documento->fresh()->updated_at->equalTo($documento->updated_at))->toBeTrue();
+    expect($documento->refresh()->updated_at->equalTo($documento->updated_at))->toBeTrue();
 });

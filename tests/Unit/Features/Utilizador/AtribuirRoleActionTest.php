@@ -17,8 +17,8 @@ describe('como admin', function (): void {
 
         (new AtribuirRoleAction)->handle($alvo, 'utilizador');
 
-        expect($alvo->fresh()->hasRole('utilizador'))->toBeTrue()
-            ->and($alvo->fresh()->hasRole('admin'))->toBeFalse();
+        expect($alvo->refresh()->hasRole('utilizador'))->toBeTrue()
+            ->and($alvo->refresh()->hasRole('admin'))->toBeFalse();
     });
 
     it('retorna utilizador com roles carregadas', function (): void {
@@ -36,7 +36,7 @@ describe('como admin', function (): void {
 
         expect(fn (): User => (new AtribuirRoleAction)->handle($admin, 'utilizador'))
             ->toThrow(DomainException::class, 'Não é possível alterar o próprio role.')
-            ->and($admin->fresh()->hasRole('admin'))->toBeTrue();
+            ->and($admin->refresh()->hasRole('admin'))->toBeTrue();
     });
 });
 

@@ -20,7 +20,6 @@ describe('como admin', function (): void {
 
         $restaurada = app(RestaurarCategoriaAction::class)->handle($categoria);
 
-        expect($restaurada)->toBeInstanceOf(CategoriaDocumento::class);
         $this->assertDatabaseHas('categorias_documento', ['id' => $categoria->id, 'deleted_at' => null]);
     });
 

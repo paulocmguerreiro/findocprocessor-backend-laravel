@@ -27,7 +27,7 @@ describe('autenticado como admin', function (): void {
         $this->assertDatabaseHas('categorias_documento', ['id' => $categoria->id, 'deleted_at' => null]);
 
         expect(Activity::count())->toBe(1)
-            ->and(Activity::query()->first()->event)->toBe('restored');
+            ->and(Activity::query()->firstOrFail()->event)->toBe('restored');
     });
 
     it('devolve 404 quando categoria não existe (UUID inexistente)', function (): void {
