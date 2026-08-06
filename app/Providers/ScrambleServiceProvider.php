@@ -39,7 +39,9 @@ final class ScrambleServiceProvider extends ServiceProvider
                     MiddlewareAuthSecurityStrategy::class,
                     [
                         'middleware' => ['auth', 'auth:*'],
-                        'scheme' => SecurityScheme::http('bearer', 'JWT')->as('bearerAuth'),
+                        // Sem `bearerFormat`: os tokens do Sanctum são `{id}|{aleatório}`,
+                        // não JWT — o contrato à mão declarava-o incorrectamente.
+                        'scheme' => SecurityScheme::http('bearer')->as('bearerAuth'),
                     ],
                 ],
             ])
