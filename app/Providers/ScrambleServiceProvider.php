@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Shared\OpenApi\ApiResponseTypeInfer;
-use App\Shared\OpenApi\TransformadorParametrosDeCaminho;
 use App\Shared\OpenApi\TransformadorRespostasErro;
 use Dedoc\Scramble\Scramble;
-use Illuminate\Routing\Route;
+use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
+use Dedoc\Scramble\Support\Generator\SecurityScheme;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Configuração do gerador de contrato OpenAPI (prova de conceito).
+ * Configuração do gerador de contrato OpenAPI.
  *
- * Âmbito limitado à slice CategoriaDocumento e ao endpoint de autenticação,
- * conforme o combinado para a avaliação da abordagem.
+ * O `openapi.yaml` é gerado a partir do código por `php artisan openapi:gerar`.
+ * As rotas documentadas, o título e os servidores vêm de `config/scramble.php`.
  */
 final class ScrambleServiceProvider extends ServiceProvider
 {
@@ -30,16 +31,18 @@ final class ScrambleServiceProvider extends ServiceProvider
         ]);
 
         Scramble::configure()
-            ->routes(fn (Route $rota): bool => $this->pertenceAoAmbitoDaProva($rota))
-            ->withDocumentTransformers(TransformadorRespostasErro::class)
-            ->withDocumentTransformers(TransformadorParametrosDeCaminho::class);
-    }
-
-    private function pertenceAoAmbitoDaProva(Route $rota): bool
-    {
-        $uri = $rota->uri();
-
-        return str_starts_with($uri, 'api/categorias-documento')
-            || $uri === 'api/auth/login';
+            ->useConfig([
+                ...Config::array('scramble'),
+                // Deriva `security` do middleware: as rotas com `auth:sanctum` exigem Bearer,
+                // as restantes (login) ficam explicitamente públicas.
+                'security_strategy' => [
+                    MiddlewareAuthSecurityStrategy::class,
+                    [
+                        'middleware' => ['auth', 'auth:*'],
+                        'scheme' => SecurityScheme::http('bearer', 'JWT')->as('bearerAuth'),
+                    ],
+                ],
+            ])
+            ->withDocumentTransformers(TransformadorRespostasErro::class);
     }
 }

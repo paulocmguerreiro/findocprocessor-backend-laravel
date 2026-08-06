@@ -27,10 +27,10 @@ final class ListarCategoriasRequest extends FormRequest
     {
         return [
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-            'sort' => ['sometimes', 'string', Rule::in(array_column(CampoOrdenacaoCategorias::cases(), 'value'))],
-            'direction' => ['sometimes', 'string', Rule::in(array_column(DirecaoOrdenacao::cases(), 'value'))],
+            'sort' => ['sometimes', 'string', Rule::enum(CampoOrdenacaoCategorias::class)],
+            'direction' => ['sometimes', 'string', Rule::enum(DirecaoOrdenacao::class)],
             'cursor' => ['sometimes', 'string'],
-            'estado' => ['sometimes', 'string', Rule::in(array_column(FiltroEstadoRegisto::cases(), 'value'))],
+            'estado' => ['sometimes', 'string', Rule::enum(FiltroEstadoRegisto::class)],
         ];
     }
 
@@ -45,11 +45,11 @@ final class ListarCategoriasRequest extends FormRequest
             'per_page.min' => 'O número de registos por página deve ser pelo menos 1.',
             'per_page.max' => 'O número de registos por página não pode ser superior a 100.',
             'sort.string' => 'O campo de ordenação deve ser texto.',
-            'sort.in' => 'O campo de ordenação indicado não é válido.',
+            'sort.enum' => 'O campo de ordenação indicado não é válido.',
             'direction.string' => 'A direcção de ordenação deve ser texto.',
-            'direction.in' => 'A direcção de ordenação indicada não é válida.',
+            'direction.enum' => 'A direcção de ordenação indicada não é válida.',
             'cursor.string' => 'O cursor de paginação deve ser texto.',
-            'estado.in' => 'O filtro de estado indicado não é válido.',
+            'estado.enum' => 'O filtro de estado indicado não é válido.',
         ];
     }
 }

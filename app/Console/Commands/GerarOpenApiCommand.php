@@ -15,9 +15,11 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class GerarOpenApiCommand extends Command
 {
+    #[\Override]
     protected $signature = 'openapi:gerar
         {--verificar : Não escreve; falha se o ficheiro em disco divergir do código}';
 
+    #[\Override]
     protected $description = 'Gera (ou verifica) o contrato OpenAPI a partir do código';
 
     public function handle(): int

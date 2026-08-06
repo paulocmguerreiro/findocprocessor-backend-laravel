@@ -1,13 +1,19 @@
 openapi: 3.1.0
 info:
-  title: FinDocProcessor
-  version: 0.0.1
+  title: 'FinDocProcessor API'
+  version: 1.0.0
+  description: 'API de processamento de documentos financeiros.'
 servers:
-  - url: 'http://findocprocessor-backend-laravel.test/api'
+  - url: 'http://localhost:8000/api'
+    description: 'Desenvolvimento local'
+security:
+  -
+    bearerAuth: {}
 paths:
   /auth/login:
     post:
       operationId: auth.login
+      summary: 'Autentica um utilizador e emite um token de acesso'
       tags:
         - Auth
       requestBody:
@@ -25,12 +31,7 @@ paths:
                 type: object
                 properties:
                   data:
-                    type: object
-                    properties:
-                      token:
-                        type: string
-                    required:
-                      - token
+                    $ref: '#/components/schemas/Token'
                 required:
                   - data
         422:
@@ -45,9 +46,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorDemasiadosPedidos'
+      security: {}
+  /auth/logout:
+    post:
+      operationId: auth.logout
+      summary: 'Revoga o token de acesso em uso'
+      tags:
+        - Auth
+      responses:
+        204:
+          description: 'No content'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  /auth/tokens:
+    post:
+      operationId: auth.criarToken
+      summary: 'Emite um token de acesso adicional com o nome indicado'
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoCriarToken'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Token'
+                required:
+                  - data
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
   /categorias-documento:
     get:
       operationId: categorias-documento.index
+      summary: 'Lista as categorias de documento, com paginação por cursor'
       tags:
         - CategoriaDocumento
       parameters:
@@ -62,17 +116,12 @@ paths:
           name: sort
           in: query
           schema:
-            type: string
-            enum:
-              - nome
+            $ref: '#/components/schemas/CampoOrdenacaoCategorias'
         -
           name: direction
           in: query
           schema:
-            type: string
-            enum:
-              - asc
-              - desc
+            $ref: '#/components/schemas/DirecaoOrdenacao'
         -
           name: cursor
           in: query
@@ -82,11 +131,7 @@ paths:
           name: estado
           in: query
           schema:
-            type: string
-            enum:
-              - todos
-              - somente_ativos
-              - somente_inativos
+            $ref: '#/components/schemas/FiltroEstadoRegisto'
       responses:
         200:
           description: 'Paginated set of `CategoriaDocumento`'
@@ -174,6 +219,7 @@ paths:
                 $ref: '#/components/schemas/ErrorValidacao'
     post:
       operationId: categorias-documento.store
+      summary: 'Cria uma categoria de documento'
       tags:
         - CategoriaDocumento
       requestBody:
@@ -212,14 +258,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorValidacao'
-  '/categorias-documento/{id}':
+  '/categorias-documento/{categorias_documento}':
     get:
       operationId: categorias-documento.show
+      summary: 'Devolve uma categoria de documento'
       tags:
         - CategoriaDocumento
       parameters:
         -
-          name: id
+          name: categorias_documento
           in: path
           required: true
           description: 'The categorias documento ID'
@@ -258,11 +305,12 @@ paths:
                 $ref: '#/components/schemas/ErrorNaoAutenticado'
     put:
       operationId: categorias-documento.update
+      summary: 'Atualiza uma categoria de documento'
       tags:
         - CategoriaDocumento
       parameters:
         -
-          name: id
+          name: categorias_documento
           in: path
           required: true
           description: 'The categorias documento ID'
@@ -313,11 +361,12 @@ paths:
                 $ref: '#/components/schemas/ErrorValidacao'
     delete:
       operationId: categorias-documento.destroy
+      summary: 'Elimina uma categoria de documento (eliminação reversível)'
       tags:
         - CategoriaDocumento
       parameters:
         -
-          name: id
+          name: categorias_documento
           in: path
           required: true
           description: 'The categorias documento ID'
@@ -345,14 +394,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorNaoAutenticado'
-  '/categorias-documento/{id}/restaurar':
+  '/categorias-documento/{categorias_documento}/restaurar':
     patch:
       operationId: categoriaDocumento.restaurar
+      summary: 'Restaura uma categoria de documento eliminada'
       tags:
         - CategoriaDocumento
       parameters:
         -
-          name: id
+          name: categorias_documento
           in: path
           required: true
           description: 'The categorias documento ID'
@@ -389,8 +439,1964 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorNaoAutenticado'
+  /documentos/upload:
+    post:
+      operationId: documento.upload
+      summary: 'Recebe o upload de um ficheiro e inicia o processamento do documento'
+      tags:
+        - Documento
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PedidoUploadDocumento'
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Documento'
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+        429:
+          description: 'Limite de pedidos excedido.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorDemasiadosPedidos'
+  /documentos:
+    get:
+      operationId: documentos.index
+      summary: 'Lista os documentos, com paginação por cursor'
+      tags:
+        - Documento
+      parameters:
+        -
+          name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        -
+          name: sort
+          in: query
+          schema:
+            $ref: '#/components/schemas/CampoOrdenacaoDocumentos'
+        -
+          name: direction
+          in: query
+          schema:
+            $ref: '#/components/schemas/DirecaoOrdenacao'
+        -
+          name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/EstadoDocumento'
+        -
+          name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'Paginated set of `Documento`'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Documento'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type:
+                          - string
+                          - 'null'
+                      last:
+                        type:
+                          - string
+                          - 'null'
+                      prev:
+                        type:
+                          - string
+                          - 'null'
+                      next:
+                        type:
+                          - string
+                          - 'null'
+                    required:
+                      - first
+                      - last
+                      - prev
+                      - next
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'Base path for paginator generated URLs.'
+                      per_page:
+                        type: integer
+                        description: 'Number of items shown per page.'
+                        minimum: 0
+                      next_cursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'The "cursor" that points to the next set of items.'
+                      prev_cursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'The "cursor" that points to the previous set of items.'
+                    required:
+                      - path
+                      - per_page
+                      - next_cursor
+                      - prev_cursor
+                required:
+                  - data
+                  - links
+                  - meta
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+    post:
+      operationId: documentos.store
+      summary: 'Regista um documento manualmente, sem upload de ficheiro'
+      tags:
+        - Documento
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PedidoCriarDocumentoManual'
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Documento'
+                      -
+                        type: object
+                        required:
+                          - fornecedor
+                          - cliente
+                          - categoria
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+  '/documentos/{documento}':
+    get:
+      operationId: documentos.show
+      summary: 'Devolve um documento e as suas etapas de processamento'
+      tags:
+        - Documento
+      parameters:
+        -
+          name: documento
+          in: path
+          required: true
+          description: 'The documento ID'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Documento'
+                      -
+                        type: object
+                        required:
+                          - fornecedor
+                          - cliente
+                          - categoria
+                required:
+                  - data
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+    put:
+      operationId: documentos.update
+      summary: 'Corrige os dados extraídos de um documento'
+      tags:
+        - Documento
+      parameters:
+        -
+          name: documento
+          in: path
+          required: true
+          description: 'The documento ID'
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoCorrigirDocumento'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Documento'
+                      -
+                        type: object
+                        required:
+                          - fornecedor
+                          - cliente
+                          - categoria
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+    delete:
+      operationId: documentos.destroy
+      summary: 'Elimina um documento'
+      tags:
+        - Documento
+      parameters:
+        -
+          name: documento
+          in: path
+          required: true
+          description: 'The documento ID'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        204:
+          description: 'No content'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  '/documentos/{documento}/ficheiro':
+    get:
+      operationId: documento.descarregar
+      summary: 'Descarrega o ficheiro original do documento'
+      tags:
+        - Documento
+      parameters:
+        -
+          name: documento
+          in: path
+          required: true
+          description: 'The documento ID'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: ''
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          headers:
+            Transfer-Encoding:
+              required: true
+              schema:
+                type: string
+                enum:
+                  - chunked
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  '/documentos/{documento}/reprocessar':
+    post:
+      operationId: documento.reprocessar
+      summary: 'Reabre o pipeline de processamento do documento'
+      tags:
+        - Documento
+      parameters:
+        -
+          name: documento
+          in: path
+          required: true
+          description: 'The documento ID'
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoReprocessarDocumento'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Documento'
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+  /entidades:
+    get:
+      operationId: entidades.index
+      summary: 'Lista as entidades, com paginação por cursor'
+      tags:
+        - Entidade
+      parameters:
+        -
+          name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        -
+          name: sort
+          in: query
+          schema:
+            $ref: '#/components/schemas/CampoOrdenacaoEntidades'
+        -
+          name: direction
+          in: query
+          schema:
+            $ref: '#/components/schemas/DirecaoOrdenacao'
+        -
+          name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/FiltroEstadoRegisto'
+        -
+          name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'Paginated set of `Entidade`'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Entidade'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type:
+                          - string
+                          - 'null'
+                      last:
+                        type:
+                          - string
+                          - 'null'
+                      prev:
+                        type:
+                          - string
+                          - 'null'
+                      next:
+                        type:
+                          - string
+                          - 'null'
+                    required:
+                      - first
+                      - last
+                      - prev
+                      - next
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'Base path for paginator generated URLs.'
+                      per_page:
+                        type: integer
+                        description: 'Number of items shown per page.'
+                        minimum: 0
+                      next_cursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'The "cursor" that points to the next set of items.'
+                      prev_cursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'The "cursor" that points to the previous set of items.'
+                    required:
+                      - path
+                      - per_page
+                      - next_cursor
+                      - prev_cursor
+                required:
+                  - data
+                  - links
+                  - meta
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+    post:
+      operationId: entidades.store
+      summary: 'Cria uma entidade'
+      tags:
+        - Entidade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoCriarEntidade'
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Entidade'
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+  '/entidades/{entidade}':
+    get:
+      operationId: entidades.show
+      summary: 'Devolve uma entidade'
+      tags:
+        - Entidade
+      parameters:
+        -
+          name: entidade
+          in: path
+          required: true
+          description: 'The entidade ID'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Entidade'
+                required:
+                  - data
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+    put:
+      operationId: entidades.update
+      summary: 'Atualiza uma entidade'
+      tags:
+        - Entidade
+      parameters:
+        -
+          name: entidade
+          in: path
+          required: true
+          description: 'The entidade ID'
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoAtualizarEntidade'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Entidade'
+                required:
+                  - data
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+    delete:
+      operationId: entidades.destroy
+      summary: 'Elimina uma entidade (eliminação reversível)'
+      tags:
+        - Entidade
+      parameters:
+        -
+          name: entidade
+          in: path
+          required: true
+          description: 'The entidade ID'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        204:
+          description: 'No content'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  '/entidades/{entidade}/restaurar':
+    patch:
+      operationId: entidade.restaurar
+      summary: 'Restaura uma entidade eliminada'
+      tags:
+        - Entidade
+      parameters:
+        -
+          name: entidade
+          in: path
+          required: true
+          description: 'The entidade ID'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Entidade'
+                required:
+                  - data
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  '/entidades/{entidade}/empresa-mae':
+    patch:
+      operationId: entidade.converterEmEmpresaMae
+      summary: 'Define a posição da entidade face à empresa mãe'
+      tags:
+        - Entidade
+      parameters:
+        -
+          name: entidade
+          in: path
+          required: true
+          description: 'The entidade ID'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Entidade'
+                required:
+                  - data
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  '/entidades/{principal}/agrupar-com/{secundaria}':
+    post:
+      operationId: entidade.agruparCom
+      summary: 'Agrupa duas entidades duplicadas, mantendo a principal'
+      tags:
+        - Entidade
+      parameters:
+        -
+          name: principal
+          in: path
+          required: true
+          description: 'The principal ID'
+          schema:
+            type: string
+            format: uuid
+        -
+          name: secundaria
+          in: path
+          required: true
+          description: 'The secundaria ID'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Entidade'
+                required:
+                  - data
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  /roles:
+    get:
+      operationId: roles.index
+      summary: 'Lista os papéis e as respetivas permissões'
+      tags:
+        - Role
+      parameters:
+        -
+          name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        -
+          name: sort
+          in: query
+          schema:
+            $ref: '#/components/schemas/CampoOrdenacaoRoles'
+        -
+          name: direction
+          in: query
+          schema:
+            $ref: '#/components/schemas/DirecaoOrdenacao'
+        -
+          name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'Paginated set of `Role`'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Role'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type:
+                          - string
+                          - 'null'
+                      last:
+                        type:
+                          - string
+                          - 'null'
+                      prev:
+                        type:
+                          - string
+                          - 'null'
+                      next:
+                        type:
+                          - string
+                          - 'null'
+                    required:
+                      - first
+                      - last
+                      - prev
+                      - next
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'Base path for paginator generated URLs.'
+                      per_page:
+                        type: integer
+                        description: 'Number of items shown per page.'
+                        minimum: 0
+                      next_cursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'The "cursor" that points to the next set of items.'
+                      prev_cursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'The "cursor" that points to the previous set of items.'
+                    required:
+                      - path
+                      - per_page
+                      - next_cursor
+                      - prev_cursor
+                required:
+                  - data
+                  - links
+                  - meta
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+    post:
+      operationId: roles.store
+      summary: 'Cria um papel com o conjunto de permissões indicado'
+      tags:
+        - Role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoCriarRole'
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Role'
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+  '/roles/{role}':
+    get:
+      operationId: roles.show
+      summary: 'Devolve um papel e as suas permissões'
+      tags:
+        - Role
+      parameters:
+        -
+          name: role
+          in: path
+          required: true
+          description: 'The role ID'
+          schema:
+            type: integer
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Role'
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+    put:
+      operationId: roles.update
+      summary: 'Atualiza o nome e as permissões de um papel'
+      tags:
+        - Role
+      parameters:
+        -
+          name: role
+          in: path
+          required: true
+          description: 'The role ID'
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoAtualizarRole'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Role'
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+    delete:
+      operationId: roles.destroy
+      summary: 'Elimina um papel'
+      tags:
+        - Role
+      parameters:
+        -
+          name: role
+          in: path
+          required: true
+          description: 'The role ID'
+          schema:
+            type: integer
+      responses:
+        204:
+          description: 'No content'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  /tipos-documento:
+    get:
+      operationId: tipos-documento.index
+      summary: 'Lista os tipos de documento, com paginação por cursor'
+      tags:
+        - TipoDocumento
+      parameters:
+        -
+          name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        -
+          name: sort
+          in: query
+          schema:
+            $ref: '#/components/schemas/CampoOrdenacaoTiposDocumento'
+        -
+          name: direction
+          in: query
+          schema:
+            $ref: '#/components/schemas/DirecaoOrdenacao'
+        -
+          name: cursor
+          in: query
+          schema:
+            type: string
+        -
+          name: id_categoria
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: 'Paginated set of `TipoDocumento`'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TipoDocumento'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type:
+                          - string
+                          - 'null'
+                      last:
+                        type:
+                          - string
+                          - 'null'
+                      prev:
+                        type:
+                          - string
+                          - 'null'
+                      next:
+                        type:
+                          - string
+                          - 'null'
+                    required:
+                      - first
+                      - last
+                      - prev
+                      - next
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'Base path for paginator generated URLs.'
+                      per_page:
+                        type: integer
+                        description: 'Number of items shown per page.'
+                        minimum: 0
+                      next_cursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'The "cursor" that points to the next set of items.'
+                      prev_cursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'The "cursor" that points to the previous set of items.'
+                    required:
+                      - path
+                      - per_page
+                      - next_cursor
+                      - prev_cursor
+                required:
+                  - data
+                  - links
+                  - meta
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+    post:
+      operationId: tipos-documento.store
+      summary: 'Cria um tipo de documento'
+      tags:
+        - TipoDocumento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoCriarTipoDocumento'
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/TipoDocumento'
+                      -
+                        type: object
+                        required:
+                          - categoria
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+  '/tipos-documento/{tipos_documento}':
+    get:
+      operationId: tipos-documento.show
+      summary: 'Devolve um tipo de documento'
+      tags:
+        - TipoDocumento
+      parameters:
+        -
+          name: tipos_documento
+          in: path
+          required: true
+          description: 'The tipos documento ID'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TipoDocumento'
+                required:
+                  - data
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+    put:
+      operationId: tipos-documento.update
+      summary: 'Atualiza um tipo de documento'
+      tags:
+        - TipoDocumento
+      parameters:
+        -
+          name: tipos_documento
+          in: path
+          required: true
+          description: 'The tipos documento ID'
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoAtualizarTipoDocumento'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TipoDocumento'
+                required:
+                  - data
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+    delete:
+      operationId: tipos-documento.destroy
+      summary: 'Elimina um tipo de documento'
+      tags:
+        - TipoDocumento
+      parameters:
+        -
+          name: tipos_documento
+          in: path
+          required: true
+          description: 'The tipos documento ID'
+          schema:
+            type: string
+            format: uuid
+      responses:
+        204:
+          description: 'No content'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  /utilizadores:
+    get:
+      operationId: utilizadores.index
+      summary: 'Lista os utilizadores, com paginação por cursor'
+      tags:
+        - Utilizador
+      parameters:
+        -
+          name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        -
+          name: sort
+          in: query
+          schema:
+            $ref: '#/components/schemas/CampoOrdenacaoUtilizadores'
+        -
+          name: direction
+          in: query
+          schema:
+            $ref: '#/components/schemas/DirecaoOrdenacao'
+        -
+          name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/FiltroEstadoRegisto'
+        -
+          name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        200:
+          description: 'Paginated set of `Utilizador`'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Utilizador'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type:
+                          - string
+                          - 'null'
+                      last:
+                        type:
+                          - string
+                          - 'null'
+                      prev:
+                        type:
+                          - string
+                          - 'null'
+                      next:
+                        type:
+                          - string
+                          - 'null'
+                    required:
+                      - first
+                      - last
+                      - prev
+                      - next
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'Base path for paginator generated URLs.'
+                      per_page:
+                        type: integer
+                        description: 'Number of items shown per page.'
+                        minimum: 0
+                      next_cursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'The "cursor" that points to the next set of items.'
+                      prev_cursor:
+                        type:
+                          - string
+                          - 'null'
+                        description: 'The "cursor" that points to the previous set of items.'
+                    required:
+                      - path
+                      - per_page
+                      - next_cursor
+                      - prev_cursor
+                required:
+                  - data
+                  - links
+                  - meta
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+    post:
+      operationId: utilizadores.store
+      summary: 'Cria um utilizador'
+      tags:
+        - Utilizador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoCriarUtilizador'
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Utilizador'
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+  '/utilizadores/{utilizador}':
+    get:
+      operationId: utilizadores.show
+      summary: 'Devolve um utilizador'
+      tags:
+        - Utilizador
+      parameters:
+        -
+          name: utilizador
+          in: path
+          required: true
+          description: 'The utilizador ID'
+          schema:
+            type: integer
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Utilizador'
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+    put:
+      operationId: utilizadores.update
+      summary: 'Atualiza um utilizador'
+      tags:
+        - Utilizador
+      parameters:
+        -
+          name: utilizador
+          in: path
+          required: true
+          description: 'The utilizador ID'
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoAtualizarUtilizador'
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Utilizador'
+                required:
+                  - data
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+    delete:
+      operationId: utilizadores.destroy
+      summary: 'Elimina um utilizador (eliminação reversível)'
+      tags:
+        - Utilizador
+      parameters:
+        -
+          name: utilizador
+          in: path
+          required: true
+          description: 'The utilizador ID'
+          schema:
+            type: integer
+      responses:
+        204:
+          description: 'No content'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  '/utilizadores/{utilizador}/role':
+    put:
+      operationId: utilizador.atribuirRole
+      summary: 'Atribui um papel a um utilizador, substituindo o anterior'
+      tags:
+        - Utilizador
+      parameters:
+        -
+          name: utilizador
+          in: path
+          required: true
+          description: 'The utilizador ID'
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoAtribuirRole'
+      responses:
+        204:
+          description: 'No content'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Dados do pedido inválidos.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorValidacao'
+  '/utilizadores/{utilizador}/restaurar':
+    patch:
+      operationId: utilizador.restaurar
+      summary: 'Restaura um utilizador eliminado'
+      tags:
+        - Utilizador
+      parameters:
+        -
+          name: utilizador
+          in: path
+          required: true
+          description: 'The utilizador ID'
+          schema:
+            type: integer
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Utilizador'
+                required:
+                  - data
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
+  '/utilizadores/{utilizador}/anonimizar':
+    post:
+      operationId: utilizador.anonimizar
+      summary: 'Anonimiza irreversivelmente os dados pessoais do utilizador (RGPD)'
+      tags:
+        - Utilizador
+      parameters:
+        -
+          name: utilizador
+          in: path
+          required: true
+          description: 'The utilizador ID'
+          schema:
+            type: integer
+      responses:
+        204:
+          description: 'No content'
+        403:
+          description: 'Utilizador autenticado sem permissão para a operação.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorSemPermissao'
+        404:
+          description: 'Recurso inexistente.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoEncontrado'
+        401:
+          description: 'Pedido sem autenticação válida.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorNaoAutenticado'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
+    CampoOrdenacaoCategorias:
+      type: string
+      enum:
+        - nome
+      title: CampoOrdenacaoCategorias
+    CampoOrdenacaoDocumentos:
+      type: string
+      enum:
+        - data_documento
+        - created_at
+      title: CampoOrdenacaoDocumentos
+    CampoOrdenacaoEntidades:
+      type: string
+      enum:
+        - nome
+      title: CampoOrdenacaoEntidades
+    CampoOrdenacaoRoles:
+      type: string
+      enum:
+        - name
+      title: CampoOrdenacaoRoles
+    CampoOrdenacaoTiposDocumento:
+      type: string
+      enum:
+        - nome
+      title: CampoOrdenacaoTiposDocumento
+    CampoOrdenacaoUtilizadores:
+      type: string
+      enum:
+        - name
+        - email
+        - created_at
+      title: CampoOrdenacaoUtilizadores
     CategoriaDocumento:
       type: object
       properties:
@@ -413,6 +2419,94 @@ components:
         - tipo_movimento
         - deleted_at
       title: CategoriaDocumento
+    DirecaoOrdenacao:
+      type: string
+      enum:
+        - asc
+        - desc
+      title: DirecaoOrdenacao
+    Documento:
+      type: object
+      properties:
+        id:
+          type: string
+        estado:
+          $ref: '#/components/schemas/EstadoDocumento'
+        id_responsavel:
+          type:
+            - integer
+            - 'null'
+        fornecedor:
+          anyOf:
+            - $ref: '#/components/schemas/Entidade'
+            - type: 'null'
+        cliente:
+          anyOf:
+            - $ref: '#/components/schemas/Entidade'
+            - type: 'null'
+        categoria:
+          anyOf:
+            - $ref: '#/components/schemas/CategoriaDocumento'
+            - type: 'null'
+        valor:
+          type:
+            - number
+            - 'null'
+        data_documento:
+          type:
+            - string
+            - 'null'
+        nome_ficheiro_original:
+          type: string
+        hash_sha256:
+          type: string
+        historico:
+          type: array
+          items:
+            $ref: '#/components/schemas/EtapaDocumento'
+        criado_em:
+          type: string
+        actualizado_em:
+          type: string
+      required:
+        - id
+        - estado
+        - id_responsavel
+        - valor
+        - data_documento
+        - nome_ficheiro_original
+        - hash_sha256
+        - criado_em
+        - actualizado_em
+      title: Documento
+    Entidade:
+      type: object
+      properties:
+        id:
+          type: string
+        nome:
+          type: string
+        nif:
+          type: string
+        e_cliente:
+          type: boolean
+        e_fornecedor:
+          type: boolean
+        e_empresa_aplicacao:
+          type: boolean
+        deleted_at:
+          type:
+            - string
+            - 'null'
+      required:
+        - id
+        - nome
+        - nif
+        - e_cliente
+        - e_fornecedor
+        - e_empresa_aplicacao
+        - deleted_at
+      title: Entidade
     ErrorDemasiadosPedidos:
       type: object
       description: 'Limite de pedidos excedido.'
@@ -499,6 +2593,70 @@ components:
         - status
         - detail
       title: ErrorValidacao
+    EstadoDocumento:
+      type: string
+      enum:
+        - PENDENTE
+        - ANALISE_MALWARE
+        - ANALISE_TEXTO
+        - ANALISE_OCR
+        - ANALISE_IA_LOCAL
+        - ANALISE_CLOUD
+        - PROCESSADO
+        - ERRO
+        - PERIGOSO
+      title: EstadoDocumento
+    EtapaDocumento:
+      type: object
+      properties:
+        estado:
+          $ref: '#/components/schemas/EstadoDocumento'
+        resultado:
+          anyOf:
+            - $ref: '#/components/schemas/ResultadoEtapa'
+            - type: 'null'
+        motivo:
+          type:
+            - string
+            - 'null'
+        id_utilizador:
+          type:
+            - integer
+            - 'null'
+        criado_em:
+          type: string
+      required:
+        - estado
+        - resultado
+        - motivo
+        - id_utilizador
+        - criado_em
+      title: EtapaDocumento
+    FiltroEstadoRegisto:
+      type: string
+      description: |
+        Filtro de estado de registo para modelos com SoftDeletes. Permite às listagens escolher se devolvem todos os registos, apenas os activos (não eliminados) ou apenas os inactivos (soft-deleted).
+      enum:
+        - todos
+        - somente_ativos
+        - somente_inativos
+      title: FiltroEstadoRegisto
+    ModoReprocessamento:
+      type: string
+      description: |
+        Modo de reprocessamento de um Documento em estado `Erro`. A semântica de fallback (catálogo de ferramentas, hierarquia OCR→modelos) pertence à issue de extracção — aqui o valor é apenas aceite e propagado.
+      enum:
+        - MODELO
+        - FERRAMENTA
+      title: ModoReprocessamento
+    PedidoAtribuirRole:
+      type: object
+      properties:
+        role:
+          type: string
+      required:
+        - role
+      title: PedidoAtribuirRole
     PedidoAtualizarCategoria:
       type: object
       properties:
@@ -515,6 +2673,95 @@ components:
         - slug
         - tipo_movimento
       title: PedidoAtualizarCategoria
+    PedidoAtualizarEntidade:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 255
+        nif:
+          type: string
+          maxLength: 20
+        e_cliente:
+          type: boolean
+        e_fornecedor:
+          type: boolean
+        e_empresa_aplicacao:
+          type: boolean
+      required:
+        - nome
+        - nif
+        - e_cliente
+        - e_fornecedor
+        - e_empresa_aplicacao
+      title: PedidoAtualizarEntidade
+    PedidoAtualizarRole:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 255
+        permissoes:
+          type: array
+          items:
+            type: string
+          minItems: 1
+      required:
+        - permissoes
+      title: PedidoAtualizarRole
+    PedidoAtualizarTipoDocumento:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 255
+        descricao:
+          type: string
+        id_categoria:
+          type: string
+          format: uuid
+        posicao_empresa_mae:
+          $ref: '#/components/schemas/PosicaoEmpresaMae'
+        espera_data_documento:
+          type: boolean
+        espera_fornecedor:
+          type: boolean
+        espera_cliente:
+          type: boolean
+        espera_valor:
+          type: boolean
+      required:
+        - nome
+        - descricao
+        - id_categoria
+        - posicao_empresa_mae
+        - espera_data_documento
+        - espera_fornecedor
+        - espera_cliente
+        - espera_valor
+      title: PedidoAtualizarTipoDocumento
+    PedidoAtualizarUtilizador:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password:
+          type:
+            - string
+            - 'null'
+        password_confirmation:
+          type:
+            - string
+            - 'null'
+      required:
+        - name
+        - email
+      title: PedidoAtualizarUtilizador
     PedidoAutenticacao:
       type: object
       properties:
@@ -527,6 +2774,31 @@ components:
         - email
         - password
       title: PedidoAutenticacao
+    PedidoCorrigirDocumento:
+      type: object
+      properties:
+        id_fornecedor:
+          type: string
+          format: uuid
+        id_cliente:
+          type: string
+          format: uuid
+        id_categoria:
+          type: string
+          format: uuid
+        valor:
+          type: number
+          minimum: 0
+        data_documento:
+          type: string
+          format: date-time
+      required:
+        - id_fornecedor
+        - id_cliente
+        - id_categoria
+        - valor
+        - data_documento
+      title: PedidoCorrigirDocumento
     PedidoCriarCategoria:
       type: object
       properties:
@@ -543,6 +2815,229 @@ components:
         - slug
         - tipo_movimento
       title: PedidoCriarCategoria
+    PedidoCriarDocumentoManual:
+      type: object
+      properties:
+        id_fornecedor:
+          type: string
+          format: uuid
+        id_cliente:
+          type: string
+          format: uuid
+        id_categoria:
+          type: string
+          format: uuid
+        valor:
+          type: number
+          minimum: 0
+        data_documento:
+          type: string
+          format: date-time
+        ficheiro:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          description: 'Maximum file size: 10240 kilobytes.'
+      required:
+        - id_fornecedor
+        - id_cliente
+        - id_categoria
+        - valor
+        - data_documento
+        - ficheiro
+      title: PedidoCriarDocumentoManual
+    PedidoCriarEntidade:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 255
+        nif:
+          type: string
+          maxLength: 20
+        e_cliente:
+          type: boolean
+        e_fornecedor:
+          type: boolean
+        e_empresa_aplicacao:
+          type: boolean
+      required:
+        - nome
+        - nif
+        - e_cliente
+        - e_fornecedor
+        - e_empresa_aplicacao
+      title: PedidoCriarEntidade
+    PedidoCriarRole:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 255
+        permissoes:
+          type: array
+          items:
+            type: string
+          minItems: 1
+      required:
+        - nome
+        - permissoes
+      title: PedidoCriarRole
+    PedidoCriarTipoDocumento:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 255
+        descricao:
+          type: string
+        id_categoria:
+          type: string
+          format: uuid
+        posicao_empresa_mae:
+          $ref: '#/components/schemas/PosicaoEmpresaMae'
+        espera_data_documento:
+          type: boolean
+        espera_fornecedor:
+          type: boolean
+        espera_cliente:
+          type: boolean
+        espera_valor:
+          type: boolean
+      required:
+        - nome
+        - descricao
+        - id_categoria
+        - posicao_empresa_mae
+        - espera_data_documento
+        - espera_fornecedor
+        - espera_cliente
+        - espera_valor
+      title: PedidoCriarTipoDocumento
+    PedidoCriarToken:
+      type: object
+      properties:
+        nome_token:
+          type: string
+          maxLength: 255
+      required:
+        - nome_token
+      title: PedidoCriarToken
+    PedidoCriarUtilizador:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password:
+          type: string
+        role:
+          type:
+            - string
+            - 'null'
+        password_confirmation:
+          type: string
+      required:
+        - name
+        - email
+        - password
+        - password_confirmation
+      title: PedidoCriarUtilizador
+    PedidoReprocessarDocumento:
+      type: object
+      properties:
+        modo:
+          $ref: '#/components/schemas/ModoReprocessamento'
+      required:
+        - modo
+      title: PedidoReprocessarDocumento
+    PedidoUploadDocumento:
+      type: object
+      properties:
+        ficheiro:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          description: 'Maximum file size: 51200 kilobytes.'
+      required:
+        - ficheiro
+      title: PedidoUploadDocumento
+    PosicaoEmpresaMae:
+      type: string
+      enum:
+        - fornecedor
+        - cliente
+      title: PosicaoEmpresaMae
+    ResultadoEtapa:
+      type: string
+      enum:
+        - SUCESSO
+        - FALHA
+        - EM_CURSO
+      title: ResultadoEtapa
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        permissoes:
+          type: array
+          items: {}
+      required:
+        - id
+        - nome
+        - permissoes
+      title: Role
+    TipoDocumento:
+      type: object
+      properties:
+        id:
+          type: string
+        nome:
+          type: string
+        descricao:
+          type: string
+        categoria:
+          anyOf:
+            - $ref: '#/components/schemas/CategoriaDocumento'
+            - type: 'null'
+        tipo_movimento:
+          anyOf:
+            - $ref: '#/components/schemas/TipoMovimento'
+            - type: 'null'
+        posicao_empresa_mae:
+          $ref: '#/components/schemas/PosicaoEmpresaMae'
+        espera_data_documento:
+          type: boolean
+        espera_fornecedor:
+          type: boolean
+        espera_cliente:
+          type: boolean
+        espera_valor:
+          type: boolean
+        criado_em:
+          type: string
+        actualizado_em:
+          type: string
+      required:
+        - id
+        - nome
+        - descricao
+        - tipo_movimento
+        - posicao_empresa_mae
+        - espera_data_documento
+        - espera_fornecedor
+        - espera_cliente
+        - espera_valor
+        - criado_em
+        - actualizado_em
+      title: TipoDocumento
     TipoMovimento:
       type: string
       enum:
@@ -550,3 +3045,37 @@ components:
         - credito
         - neutro
       title: TipoMovimento
+    Token:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+        - token
+      title: Token
+    Utilizador:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        roles:
+          type: array
+          items: {}
+        deleted_at:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - roles
+        - deleted_at
+        - created_at
+      title: Utilizador

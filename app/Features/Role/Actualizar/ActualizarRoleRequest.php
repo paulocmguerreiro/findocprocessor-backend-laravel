@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Features\Role\Actualizar;
 
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
+#[SchemaName('PedidoAtualizarRole')]
 final class ActualizarRoleRequest extends FormRequest
 {
     public function authorize(): bool

@@ -25,6 +25,9 @@ use Spatie\Permission\Models\Role;
 
 final class RoleController extends Controller
 {
+    /**
+     * Lista os papéis e as respetivas permissões.
+     */
     public function index(ListarRolesRequest $pedido, ListarRolesAction $accao): JsonResponse
     {
         /** @var array{per_page?: string, sort?: string, direction?: string} $parametrosValidados */
@@ -39,6 +42,9 @@ final class RoleController extends Controller
         );
     }
 
+    /**
+     * Cria um papel com o conjunto de permissões indicado.
+     */
     public function store(CriarRoleRequest $pedido, CriarRoleAction $accao): JsonResponse
     {
         $role = $accao->handle(CriarRoleDto::fromRequest($pedido));
@@ -46,11 +52,17 @@ final class RoleController extends Controller
         return ApiResponse::devolverCriado(new RoleResource($role));
     }
 
+    /**
+     * Devolve um papel e as suas permissões.
+     */
     public function show(VerRoleRequest $pedido, Role $role, VerRoleAction $accao): JsonResponse
     {
         return ApiResponse::devolverSucesso(new RoleResource($accao->handle($role)));
     }
 
+    /**
+     * Atualiza o nome e as permissões de um papel.
+     */
     public function update(ActualizarRoleRequest $pedido, Role $role, ActualizarRoleAction $accao): JsonResponse
     {
         $role = $accao->handle($role, ActualizarRoleDto::fromRequest($pedido));
@@ -58,6 +70,9 @@ final class RoleController extends Controller
         return ApiResponse::devolverSucesso(new RoleResource($role));
     }
 
+    /**
+     * Elimina um papel.
+     */
     public function destroy(EliminarRoleRequest $pedido, Role $role, EliminarRoleAction $accao): JsonResponse
     {
         $accao->handle($role);

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Features\Utilizador\AtribuirRole;
 
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
 
+#[SchemaName('PedidoAtribuirRole')]
 final class AtribuirRoleRequest extends FormRequest
 {
     public function authorize(): bool

@@ -11,6 +11,7 @@ use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\Operation;
 use Dedoc\Scramble\Support\Generator\Parameter;
 use Dedoc\Scramble\Support\Generator\Reference;
+use Dedoc\Scramble\Support\Generator\RequestBodyObject;
 use Dedoc\Scramble\Support\Generator\Response;
 use Dedoc\Scramble\Support\Generator\Schema;
 use Dedoc\Scramble\Support\Generator\Types\ArrayType;
@@ -76,7 +77,7 @@ final class TransformadorRespostasErro implements DocumentTransformer
                 $tipo->addProperty(
                     'errors',
                     (new ObjectType)->additionalProperties(
-                        tap(new ArrayType, fn (ArrayType $lista) => $lista->items = new StringType),
+                        tap(new ArrayType, fn (ArrayType $lista): StringType => $lista->items = new StringType),
                     ),
                 );
             }
@@ -97,7 +98,7 @@ final class TransformadorRespostasErro implements DocumentTransformer
     private function substituirRespostasDeErro(OpenApi $documento, Operation $operacao): void
     {
         $operacao->responses = array_map(
-            function ($resposta) use ($documento) {
+            function (Response|Reference $resposta) use ($documento): Response|\Dedoc\Scramble\Support\Generator\Reference {
                 $codigo = $this->codigoDaResposta($resposta);
 
                 if ($codigo === null) {
@@ -123,9 +124,9 @@ final class TransformadorRespostasErro implements DocumentTransformer
      */
     private function removerValidacaoImpossivel(Operation $operacao): void
     {
-        $temEntradaValidavel = $operacao->requestBodyObject !== null
+        $temEntradaValidavel = $operacao->requestBodyObject instanceof RequestBodyObject
             || collect($operacao->parameters)->contains(
-                fn ($parametro): bool => $parametro instanceof Parameter && $parametro->in === 'query',
+                fn (Parameter|Reference $parametro): bool => $parametro instanceof Parameter && $parametro->in === 'query',
             );
 
         if ($temEntradaValidavel) {
@@ -134,7 +135,7 @@ final class TransformadorRespostasErro implements DocumentTransformer
 
         $operacao->responses = array_values(array_filter(
             $operacao->responses ?? [],
-            fn ($resposta): bool => $this->codigoDaResposta($resposta) !== EstadoHttp::HTTP_UNPROCESSABLE_ENTITY,
+            fn (\Dedoc\Scramble\Support\Generator\Response|Reference $resposta): bool => $this->codigoDaResposta($resposta) !== EstadoHttp::HTTP_UNPROCESSABLE_ENTITY,
         ));
     }
 
@@ -174,7 +175,7 @@ final class TransformadorRespostasErro implements DocumentTransformer
         }
 
         $jaDeclarado = collect($operacao->responses ?? [])
-            ->contains(fn ($resposta): bool => $resposta instanceof Response
+            ->contains(fn (Response|Reference $resposta): bool => $resposta instanceof Response
                 && $resposta->code === EstadoHttp::HTTP_TOO_MANY_REQUESTS);
 
         if ($jaDeclarado) {

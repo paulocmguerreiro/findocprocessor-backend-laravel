@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 final class CategoriaDocumentoResource extends JsonResource
 {
     /**
-     * @return array{id: string, nome: string, slug: string, campo_novo: string, tipo_movimento: TipoMovimento, deleted_at: ?string}
+     * @return array{id: string, nome: string, slug: string, tipo_movimento: TipoMovimento, deleted_at: ?string}
      */
     #[\Override]
     public function toArray(Request $request): array

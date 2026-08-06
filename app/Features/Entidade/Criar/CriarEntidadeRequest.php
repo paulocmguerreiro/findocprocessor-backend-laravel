@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Features\Entidade\Criar;
 
 use App\Models\Entidade;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
+#[SchemaName('PedidoCriarEntidade')]
 class CriarEntidadeRequest extends FormRequest
 {
     public function authorize(): bool

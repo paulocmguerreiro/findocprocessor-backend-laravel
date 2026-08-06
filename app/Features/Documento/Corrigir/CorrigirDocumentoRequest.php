@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Features\Documento\Corrigir;
 
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
+#[SchemaName('PedidoCorrigirDocumento')]
 final class CorrigirDocumentoRequest extends FormRequest
 {
     public function authorize(): bool

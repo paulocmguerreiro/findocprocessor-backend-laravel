@@ -6,11 +6,13 @@ namespace App\Features\TipoDocumento\Criar;
 
 use App\Models\TipoDocumento;
 use App\Shared\Enums\PosicaoEmpresaMae;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
+#[SchemaName('PedidoCriarTipoDocumento')]
 class CriarTipoDocumentoRequest extends FormRequest
 {
     public function authorize(): bool
@@ -29,7 +31,7 @@ class CriarTipoDocumentoRequest extends FormRequest
             'nome' => ['required', 'string', 'max:255', Rule::unique('tipos_documento', 'nome')],
             'descricao' => ['required', 'string'],
             'id_categoria' => ['required', 'string', 'uuid', Rule::exists('categorias_documento', 'id')],
-            'posicao_empresa_mae' => ['required', 'string', Rule::in(array_column(PosicaoEmpresaMae::cases(), 'value'))],
+            'posicao_empresa_mae' => ['required', 'string', Rule::enum(PosicaoEmpresaMae::class)],
             'espera_data_documento' => ['required', 'boolean'],
             'espera_fornecedor' => ['required', 'boolean'],
             'espera_cliente' => ['required', 'boolean'],
@@ -65,7 +67,7 @@ class CriarTipoDocumentoRequest extends FormRequest
             'id_categoria.exists' => 'A Categoria indicada não existe.',
             'posicao_empresa_mae.required' => 'A posição da empresa-mãe é obrigatória.',
             'posicao_empresa_mae.string' => 'A posição da empresa-mãe deve ser texto.',
-            'posicao_empresa_mae.in' => 'A posição da empresa-mãe indicada não é válida.',
+            'posicao_empresa_mae.enum' => 'A posição da empresa-mãe indicada não é válida.',
             'espera_data_documento.required' => 'O campo espera_data_documento é obrigatório.',
             'espera_data_documento.boolean' => 'O campo espera_data_documento deve ser verdadeiro ou falso.',
             'espera_fornecedor.required' => 'O campo espera_fornecedor é obrigatório.',

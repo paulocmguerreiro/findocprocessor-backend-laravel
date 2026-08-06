@@ -32,6 +32,9 @@ use Illuminate\Http\JsonResponse;
 
 final class UtilizadorController extends Controller
 {
+    /**
+     * Lista os utilizadores, com paginação por cursor.
+     */
     public function index(ListarUtilizadoresRequest $pedido, ListarUtilizadoresAction $accao): JsonResponse
     {
         /** @var array{per_page?: string, sort?: string, direction?: string, estado?: string} $parametrosValidados */
@@ -49,6 +52,9 @@ final class UtilizadorController extends Controller
         );
     }
 
+    /**
+     * Cria um utilizador.
+     */
     public function store(CriarUtilizadorRequest $pedido, CriarUtilizadorAction $accao): JsonResponse
     {
         $utilizador = $accao->handle(CriarUtilizadorDto::fromRequest($pedido));
@@ -56,6 +62,9 @@ final class UtilizadorController extends Controller
         return ApiResponse::devolverCriado(new UtilizadorResource($utilizador));
     }
 
+    /**
+     * Devolve um utilizador.
+     */
     public function show(VerUtilizadorRequest $pedido, User $utilizador, VerUtilizadorAction $accao): JsonResponse
     {
         return ApiResponse::devolverSucesso(
@@ -63,6 +72,9 @@ final class UtilizadorController extends Controller
         );
     }
 
+    /**
+     * Atualiza um utilizador.
+     */
     public function update(ActualizarUtilizadorRequest $pedido, User $utilizador, ActualizarUtilizadorAction $accao): JsonResponse
     {
         $utilizador = $accao->handle($utilizador, ActualizarUtilizadorDto::fromRequest($pedido));
@@ -70,6 +82,9 @@ final class UtilizadorController extends Controller
         return ApiResponse::devolverSucesso(new UtilizadorResource($utilizador));
     }
 
+    /**
+     * Elimina um utilizador (eliminação reversível).
+     */
     public function destroy(EliminarUtilizadorRequest $pedido, User $utilizador, EliminarUtilizadorAction $accao): JsonResponse
     {
         $accao->handle($utilizador);
@@ -77,6 +92,9 @@ final class UtilizadorController extends Controller
         return ApiResponse::devolverVazio();
     }
 
+    /**
+     * Atribui um papel a um utilizador, substituindo o anterior.
+     */
     public function atribuirRole(AtribuirRoleRequest $pedido, User $utilizador, AtribuirRoleAction $accao): JsonResponse
     {
         /** @var array{role: string} $dadosValidados */
@@ -87,6 +105,9 @@ final class UtilizadorController extends Controller
         return ApiResponse::devolverVazio();
     }
 
+    /**
+     * Restaura um utilizador eliminado.
+     */
     public function restaurar(RestaurarUtilizadorRequest $pedido, User $utilizador, RestaurarUtilizadorAction $accao): JsonResponse
     {
         return ApiResponse::devolverSucesso(
@@ -94,6 +115,9 @@ final class UtilizadorController extends Controller
         );
     }
 
+    /**
+     * Anonimiza irreversivelmente os dados pessoais do utilizador (RGPD).
+     */
     public function anonimizar(AnonimizarUtilizadorRequest $pedido, User $utilizador, AnonimizarUtilizadorAction $accao): JsonResponse
     {
         $accao->handle($utilizador);
