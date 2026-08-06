@@ -8,8 +8,13 @@
 # Notas:
 # - O código é montado por bind mount (edição em tempo real); o vendor/ usa um
 #   volume anónimo populado pela imagem, pelo que o vendor do host é irrelevante.
-# - Após mudar dependências (composer.json) ou o Dockerfile:
-#   `docker compose down -v && docker compose up -d --build`.
+# - Após mudar dependências (composer.json) ou o Dockerfile, o vendor/ do
+#   container fica desactualizado e a app entra em crash-loop
+#   (`Class ... not found`). Reconstruir a imagem e renovar só os volumes
+#   anónimos, sem destruir a BD:
+#       docker compose build app
+#       docker compose up -d --force-recreate --renew-anon-volumes app queue scheduler
+#   Evitar `docker compose down -v`: apaga também `mysql-data` e `clamav-data`.
 
 x-app-env: &app-env
   APP_ENV: local
