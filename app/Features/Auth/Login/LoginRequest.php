@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Features\Auth\Login;
 
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 
+#[SchemaName('PedidoAutenticacao')]
 final class LoginRequest extends FormRequest
 {
     public function authorize(): bool

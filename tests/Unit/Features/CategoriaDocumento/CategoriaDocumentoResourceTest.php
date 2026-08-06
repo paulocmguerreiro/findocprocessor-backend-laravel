@@ -19,7 +19,7 @@ describe('CategoriaDocumentoResource', function (): void {
             ->toHaveKey('id', $categoria->id)
             ->toHaveKey('nome', $categoria->nome)
             ->toHaveKey('slug', $categoria->slug)
-            ->toHaveKey('tipo_movimento', TipoMovimento::Debito->value)
+            ->toHaveKey('tipo_movimento', TipoMovimento::Debito)
             ->toHaveKey('deleted_at', null);
     });
 
@@ -32,12 +32,12 @@ describe('CategoriaDocumentoResource', function (): void {
             ->not->toHaveKey('updated_at');
     });
 
-    it('tipo_movimento é o valor string do enum', function (): void {
+    it('tipo_movimento é o enum (serializa para o valor na resposta HTTP)', function (): void {
         $categoria = CategoriaDocumento::factory()->comMovimentoDebito()->make();
         $resultado = new CategoriaDocumentoResource($categoria)->toArray(new Request);
 
         expect($resultado['tipo_movimento'])
-            ->toBe(TipoMovimento::Debito->value);
+            ->toBe(TipoMovimento::Debito);
     });
 
     it('deleted_at é null quando activa', function (): void {
