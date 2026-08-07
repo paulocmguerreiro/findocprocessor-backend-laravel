@@ -84,6 +84,22 @@ jobs:
           REDIS_HOST: localhost
           REDIS_PORT: 6379
 
+      # DIAGNÓSTICO TEMPORÁRIO (Issue #124) — remover depois de identificar a divergência do openapi.yaml
+      - name: Diagnosticar divergência do openapi.yaml
+        if: failure()
+        run: |
+          php artisan openapi:gerar --destino=/tmp/openapi-gerado.yaml
+          diff -u openapi.yaml /tmp/openapi-gerado.yaml || true
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: findocprocessor_testing
+          DB_USERNAME: findoc
+          DB_PASSWORD: secret
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+
   # Paridade de ambiente: valida que a imagem constrói e que a app arranca.
   # A suite completa corre em build-and-test contra MySQL real.
   docker-parity:
