@@ -143,7 +143,7 @@ Sem método `restaurar` (sem SoftDelete).
 ```
 
 - `categoria` via `whenLoaded('categoria')` — omitido silenciosamente se a relação não for eager-loaded pela Action (RN-03)
-- `tipo_movimento` sempre derivado de `$this->categoria?->tipo_movimento?->value` (acesso directo, não `whenLoaded`) — nunca coluna própria
+- `tipo_movimento` sempre derivado de `$this->categoria?->tipo_movimento` (acesso directo, não `whenLoaded`) — case do enum, não `->value`, nunca coluna própria
 - **Risco:** se uma Action esquecer `->with('categoria')`/`->load('categoria')`/`loadMissing('categoria')`, o Resource não falha — omite `categoria` e `tipo_movimento` fica `null`. Larastan não apanha; só teste de feature que inspecciona o payload apanha a omissão (CA-16).
 
 ---

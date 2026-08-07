@@ -38,6 +38,7 @@
 - **ClamAV self-hosted** — scan de malware dos uploads (protocolo `clamd`/`INSTREAM` via socket, sem dependência Composer, sem partilha de ficheiros com terceiros); camada opcional/desligável por presença das vars `CLAMAV_HOST`/`CLAMAV_PORT`
 - **Pest 4 + Mockery** — padrão de testes dual (unit + HTTP)
 - **Larastan nível 9 + Rector + Laravel Pint** — qualidade e tipagem estática
+- **dedoc/scramble** (`require-dev`) — gera `openapi.yaml` a partir do código (`php artisan openapi:gerar`); `composer test:openapi` falha o CI se o ficheiro divergir do código
 
 ## Arquitectura
 
@@ -120,9 +121,10 @@ cada 5 minutos (todos `withoutOverlapping`). O container tem os _delegates_ de i
 Padrão dual por feature slice: invocação directa (unit) **e** via HTTP (feature).
 
 ```bash
-composer test          # pipeline completa (lint + arquitectura + tipos + cobertura)
+composer test          # pipeline completa (lint + arquitectura + tipos + cobertura + contrato)
 composer test:types    # Larastan nível 9 — zero erros
 composer test:coverage # Pest — cobertura 100%
+composer test:openapi  # openapi.yaml alinhado com o código (dedoc/scramble) — falha se divergir
 composer test:e2e      # Suite E2E opt-in do pipeline (Tesseract + Ollama reais; ver docs/system_spec/07-testing.md)
 ```
 

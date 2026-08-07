@@ -117,6 +117,34 @@ tests/
 
 ---
 
+## Excepção documentada ao padrão dual — infra do gerador OpenAPI
+
+O padrão dual acima (`tests/Unit/Features/<Feature>/` + `tests/Feature/Features/<Feature>/`) é por
+**Action de uma feature slice**. As classes de `app/Shared/OpenApi/` (`04-infra/contrato-openapi.md`)
+são infra partilhada, não Actions, e os testes que as cobrem não seguem essa estrutura:
+
+```
+tests/Unit/Shared/OpenApi/
+  CatalogoEnvelopesErroTest.php        ← catálogo dos 8 envelopes (schemas, mapeamento)
+  RespostaErroDominioTest.php          ← atributo (repetível, aceita class-string<DomainException>)
+  InferidorCasesEnumTest.php           ← extensão de inferência (from() → $ref)
+  TransformadorRespostasErroTest.php   ← transformer isolado (unidades pequenas, sem gerar o documento inteiro)
+tests/Feature/OpenApi/
+  ContratoInvariantesTest.php  ← gera o documento inteiro em memória e verifica os invariantes (zero
+                                  requestBody inline, zero 2xx sem schema, 8 envelopes presentes,
+                                  429 em toda a rota throttle:, enums nomeados, zero op. sem descrição)
+  ErrosDominioTest.php         ← os 4 endpoints com #[RespostaErroDominio] declaram o 422 certo
+  ExcecoesDeclaradasTest.php   ← requisito 6, por reflexão (ver 02-shared/contratos-por-camada.md)
+  PermissaoNoContratoTest.php  ← Permissao sai nomeada no contrato (via InferidorCasesEnum)
+  GerarOpenApiCommandTest.php  ← comando `openapi:gerar` (escreve, `--verificar` alinhado/desalinhado)
+```
+
+`ContratoInvariantesTest.php` vive em `Feature/` apesar de não fazer pedidos HTTP — gerar o
+documento inteiro é mais próximo de um teste de integração do que de unidade, e é essa a fronteira
+usada para decidir Unit vs. Feature nesta excepção (não "toca HTTP" vs. "não toca").
+
+---
+
 ## Helpers globais de autenticação
 
 Definidos em `tests/Pest.php`. Disponíveis em todos os ficheiros de teste (Unit e Feature).

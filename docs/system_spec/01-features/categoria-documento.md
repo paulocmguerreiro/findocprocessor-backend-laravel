@@ -127,6 +127,8 @@ Formata a resposta JSON de todos os endpoints que retornem uma `CategoriaDocumen
 }
 ```
 
-- `tipo_movimento` exposto como string via `->value` (nunca o enum em bruto)
+- `tipo_movimento` devolve o case `TipoMovimento` (não `->value`) — o contrato OpenAPI referencia o
+  enum nomeado; na rede serializa igual (`"tipo_movimento": "debito"`)
 - Timestamps omitidos intencionalmente
-- PHPDoc `array{id: string, nome: string, slug: string, tipo_movimento: string}` em `toArray()`
+- PHPDoc `array{id: string, nome: string, slug: string, tipo_movimento: TipoMovimento}` em `toArray()`
+- `#[SchemaName('CategoriaDocumento')]` no contrato

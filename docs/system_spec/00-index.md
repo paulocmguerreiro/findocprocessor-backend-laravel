@@ -76,6 +76,7 @@
 | Scan de malware (ClamAV self-hosted)          | `04-infra/malware.md`         | implementado                                                                           |
 | Extractores de texto (pdfparser nativo + Tesseract OCR) | `04-infra/extracao-texto.md` | implementado                                                                 |
 | PromptBuilder (system prompt de extracção)   | `04-infra/prompt-builder.md`  | implementado                                                                           |
+| Geração do contrato OpenAPI (dedoc/scramble) | `04-infra/contrato-openapi.md` | implementado                                                                         |
 | Ambiente Docker + paridade de testes (MySQL) | `04-infra/ambiente-docker.md` | implementado                                                                           |
 | CI/CD (GitHub Actions — jobs, gates de qualidade)  | `04-infra/ambiente-docker.md` (secção "CI") | implementado                                                             |
 

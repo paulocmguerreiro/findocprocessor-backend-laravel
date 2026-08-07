@@ -23,29 +23,34 @@ Configuração publicada em `config/permission.php`. Guard: `web` (único guard 
 
 ### Permissions disponíveis
 
+Catálogo fechado em `App\Shared\Enums\Permissao` (`02-shared/enums.md`) — os slugs abaixo e os cases
+do enum têm de coincidir exactamente. Grafia AO90 (`.atualizar`, não `.actualizar`) nas 5 migrations
+de seed que continham a grafia antiga, editadas no lugar (exige `migrate:fresh` em qualquer BD que
+não tenha sido recriada — ver "Ponto de atenção" abaixo).
+
 | Permission | Descrição | Migration |
 |---|---|---|
 | `entidades.ver` | Listar e ver entidades | `seed_roles_and_permissions` |
 | `entidades.criar` | Criar entidade | `seed_roles_and_permissions` |
-| `entidades.actualizar` | Actualizar entidade | `seed_roles_and_permissions` |
+| `entidades.atualizar` | Atualizar entidade | `seed_roles_and_permissions` |
 | `entidades.eliminar` | Eliminar entidade | `seed_roles_and_permissions` |
 | `entidades.agrupar` | Fundir duas entidades duplicadas (repontar FKs + hard-delete) | `seed_entidades_agrupar_permission` |
 | `categorias-documento.ver` | Listar e ver categorias de documento | `seed_roles_and_permissions` |
 | `categorias-documento.criar` | Criar categoria de documento | `seed_roles_and_permissions` |
-| `categorias-documento.actualizar` | Actualizar categoria de documento | `seed_roles_and_permissions` |
+| `categorias-documento.atualizar` | Atualizar categoria de documento | `seed_roles_and_permissions` |
 | `categorias-documento.eliminar` | Eliminar categoria de documento | `seed_roles_and_permissions` |
 | `roles.ver` | Listar e ver roles | `seed_roles_permissions_v2` |
 | `roles.criar` | Criar role | `seed_roles_permissions_v2` |
-| `roles.actualizar` | Actualizar role | `seed_roles_permissions_v2` |
+| `roles.atualizar` | Atualizar role | `seed_roles_permissions_v2` |
 | `roles.eliminar` | Eliminar role | `seed_roles_permissions_v2` |
 | `utilizadores.atribuir-role` | Atribuir role a utilizador | `seed_roles_permissions_v2` |
 | `documentos.ver` | Listar, ver e descarregar documentos | `seed_documentos_permissions` |
 | `documentos.criar` | Registar manualmente e receber upload de documento | `seed_documentos_permissions` |
-| `documentos.actualizar` | Corrigir, reprocessar e transições de pipeline | `seed_documentos_permissions` |
+| `documentos.atualizar` | Corrigir, reprocessar e transições de pipeline | `seed_documentos_permissions` |
 | `documentos.eliminar` | Eliminar documento | `seed_documentos_permissions` |
-| `utilizadores.{ver,criar,actualizar,eliminar}` | CRUD de utilizadores | `seed_utilizadores_permissions` |
+| `utilizadores.{ver,criar,atualizar,eliminar}` | CRUD de utilizadores | `seed_utilizadores_permissions` |
 | `utilizadores.anonimizar` | Anonimizar utilizador (RGPD Art. 17.º) | `seed_utilizadores_anonimizar_permission` |
-| `tipos-documento.{ver,criar,actualizar,eliminar}` | CRUD de tipos de documento | `seed_tipos_documento_permissions` |
+| `tipos-documento.{ver,criar,atualizar,eliminar}` | CRUD de tipos de documento | `seed_tipos_documento_permissions` |
 
 > A permissão `restore` de utilizador reutiliza `utilizadores.eliminar` — não há permissão dedicada.
 
@@ -55,27 +60,31 @@ Configuração publicada em `config/permission.php`. Guard: `web` (único guard 
 |---|---|---|
 | `entidades.ver` | ✅ | ✅ |
 | `entidades.criar` | ✅ | ❌ |
-| `entidades.actualizar` | ✅ | ❌ |
+| `entidades.atualizar` | ✅ | ❌ |
 | `entidades.eliminar` | ✅ | ❌ |
 | `entidades.agrupar` | ✅ | ❌ |
 | `categorias-documento.ver` | ✅ | ✅ |
 | `categorias-documento.criar` | ✅ | ❌ |
-| `categorias-documento.actualizar` | ✅ | ❌ |
+| `categorias-documento.atualizar` | ✅ | ❌ |
 | `categorias-documento.eliminar` | ✅ | ❌ |
 | `roles.ver` | ✅ | ❌ |
 | `roles.criar` | ✅ | ❌ |
-| `roles.actualizar` | ✅ | ❌ |
+| `roles.atualizar` | ✅ | ❌ |
 | `roles.eliminar` | ✅ | ❌ |
 | `utilizadores.atribuir-role` | ✅ | ❌ |
 | `documentos.ver` | ✅ | ✅ |
 | `documentos.criar` | ✅ | ❌ |
-| `documentos.actualizar` | ✅ | ❌ |
+| `documentos.atualizar` | ✅ | ❌ |
 | `documentos.eliminar` | ✅ | ❌ |
 | `utilizadores.anonimizar` | ✅ | ❌ |
 | `tipos-documento.ver` | ✅ | ✅ |
 | `tipos-documento.criar` | ✅ | ❌ |
-| `tipos-documento.actualizar` | ✅ | ❌ |
+| `tipos-documento.atualizar` | ✅ | ❌ |
 | `tipos-documento.eliminar` | ✅ | ❌ |
+
+> **Ponto de atenção:** uma BD que não corra a migration actualizada fica com os slugs antigos
+> (`*.actualizar`) e todas as Policies passam a negar — falha fechada (nega acesso), não aberta, mas
+> total e invisível para os testes (`RefreshDatabase` recria sempre do zero).
 
 ---
 
@@ -111,8 +120,8 @@ Criar nova data migration que chama `forgetCachedPermissions()` + `Permission::c
 
 Toda a feature cujo recurso tem operações protegidas tem de ligar a autorização **por completo** — não basta criar a Policy. Sem as três peças, o recurso fica de acesso aberto e os testes passam por engano (Policy permissiva mascara a lacuna). Aplicar à imagem de `Entidade`/`CategoriaDocumento`:
 
-1. **Migration de permissões** — `seed_<recurso>_permissions` cria `<recurso>.{ver,criar,actualizar,eliminar}`; `admin` recebe todas, `utilizador` só `<recurso>.ver`. Migration nova (nunca editar existente), com `forgetCachedPermissions()`.
-2. **Policy real** — `hasPermissionTo('<recurso>.<accao>')` por ability: `viewAny`/`view` → `.ver`, `create` → `.criar`, `update` → `.actualizar`, `delete` → `.eliminar`. **Nunca `return true`** (stub é dívida que mascara a falta de autorização).
+1. **Migration de permissões** — `seed_<recurso>_permissions` cria `<recurso>.{ver,criar,atualizar,eliminar}`; `admin` recebe todas, `utilizador` só `<recurso>.ver`. Migration nova (nunca editar existente), com `forgetCachedPermissions()`. **E** um case novo em `App\Shared\Enums\Permissao` — o enum e os slugs semeados têm de coincidir nos dois sentidos (`CatalogoPermissoesTest`).
+2. **Policy real** — `hasPermissionTo(Permissao::X)` (enum, não string literal) por ability: `viewAny`/`view` → `.ver`, `create` → `.criar`, `update` → `.atualizar`, `delete` → `.eliminar`. **Nunca `return true`** (stub é dívida que mascara a falta de autorização).
 3. **`tests/Unit/Policies/<X>PolicyTest.php`** — valida `admin` (todas as abilities permitidas) vs `utilizador` (só leitura permitida, escritas negadas). Não testar o stub.
 
 Além disto, os testes de Action e de feature da slice cobrem a **matriz de 3 estados** (guest / autenticado-com-permissão / autenticado-sem-permissão) nas duas camadas (`07-testing.md`).
@@ -123,12 +132,15 @@ Além disto, os testes de Action e de feature da slice cobrem a **matriz de 3 es
 
 ### Padrão
 
-Policies usam `hasPermissionTo()` (granular) em vez de `hasRole()` (role-based), para que a lógica de autorização não dependa de nomes de roles.
+Policies usam `hasPermissionTo()` (granular) em vez de `hasRole()` (role-based), para que a lógica
+de autorização não dependa de nomes de roles. O argumento é sempre um case de `Permissao`
+(`02-shared/enums.md`), nunca uma string literal — `hasPermissionTo()` do Spatie aceita ambos, mas
+uma literal solta escapa ao catálogo e à verificação em `CatalogoPermissoesTest`.
 
 ```php
 public function view(User $utilizador, Entidade $entidade): bool
 {
-    return $utilizador->hasPermissionTo('entidades.ver');
+    return $utilizador->hasPermissionTo(Permissao::EntidadesVer);
 }
 ```
 

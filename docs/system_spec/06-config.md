@@ -200,6 +200,21 @@ partilhado entre workers (ex.: `array`/`file` num único processo local), `onOne
 
 ---
 
+## `config/scramble.php` — gerador do contrato OpenAPI
+
+Publicado do pacote `dedoc/scramble`, sem alterações estruturais ao ficheiro. Chaves relevantes:
+
+- `api_path` → `'api'` — só as rotas sob `/api` são analisadas.
+- `info.description` — texto exibido caso a UI nativa do pacote seja usada (não é — ver abaixo).
+- `ui` — título/tema da UI nativa (`/docs/api`), **desligada** em `ScrambleServiceProvider`
+  (`Scramble::ignoreDefaultRoutes()`): o projecto serve a sua própria UI a partir do
+  `openapi.yaml` commitado (`routes/web.php`), não do documento gerado em runtime pelo pacote.
+
+O resto da configuração do gerador (extensões, `security_strategy`, transformers) é feito em código
+no `ScrambleServiceProvider`, não neste ficheiro — ver `04-infra/contrato-openapi.md`.
+
+---
+
 ## Comando `verificar:producao` — checklist de prontidão para produção
 
 `App\Console\Commands\VerificarProducaoCommand` valida a configuração crítica de segurança e devolve **exit code 1** se alguma verificação chumbar. Destina-se a correr no deploy (entrypoint do Docker ou passo de CI) para bloquear arranques com configuração insegura.
