@@ -109,6 +109,12 @@ Antes de finalizar a issue, verificar conformidade com `docs/system_spec/02-shar
 
 Se SoftDelete seleccionado: verificar conformidade com `docs/system_spec/02-shared/soft-delete.md`.
 
+Se Resource seleccionado: verificar os requisitos de contrato aplicáveis a esta camada
+(`contratos-por-camada.md`, secção "Contrato OpenAPI — 6 requisitos") — **requisito 1**
+(`#[SchemaName]` obrigatório no Resource) e **requisito 5** (nome do schema em
+`^[A-Za-z][A-Za-z0-9]*$`). Sem isto o schema herda o `class_basename()` e o contrato passa a
+prometer `<Entidade>Resource` em vez de `<Entidade>`.
+
 ### 5 — Gerar e propor issue
 
 Gerar body no formato padrão do `/cria-issue`:
@@ -173,9 +179,14 @@ Gerar body no formato padrão do `/cria-issue`:
 `<Entidade>Resource extends JsonResource` — localização:
 `app/Features/<Entidade>/<Entidade>Resource.php`
 
+Nome no contrato: `#[SchemaName('<Entidade>')]` — sem o sufixo `Resource`.
+
 | Campo | Tipo | Fonte | Notas |
 |-------|------|-------|-------|
 | ...   | ...  | ...   | ...   |
+
+Campos de enum devolvem o **case**, não `->value` — é o que os faz sair como schema nomeado
+no contrato (o formato na rede não muda: backed enums serializam para o valor).
 
 [Se SoftDelete: incluir campo `deleted_at` — `?string`, ISO 8601 ou null]
 

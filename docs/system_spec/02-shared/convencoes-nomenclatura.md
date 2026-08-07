@@ -216,6 +216,41 @@ um Event (ex.: `DocumentoProcessado` como state object vs `DocumentoProcessadoEv
 
 ---
 
+## Nomes no contrato OpenAPI
+
+O nome de uma classe é interno; o nome que aparece no contrato é público e é lido por clientes que
+não conhecem o código. São coisas distintas e nomeiam-se separadamente, com `#[SchemaName]`.
+
+| Classe (interno)               | Schema (público)             |
+| ------------------------------ | ---------------------------- |
+| `CriarCategoriaRequest`        | `PedidoCriarCategoria`       |
+| `ActualizarCategoriaRequest`   | `PedidoAtualizarCategoria`   |
+| `CategoriaDocumentoResource`   | `CategoriaDocumento`         |
+| `RoleResource`                 | `Role`                       |
+
+- **FormRequests** — `<Acao><Feature>Request` no código, `Pedido<Acao><Feature>` no contrato.
+  Só os que produzem corpo de pedido levam `#[SchemaName]`; os de listagem, leitura e eliminação
+  têm `rules()` vazio ou só parâmetros de query e não geram schema.
+- **Resources** — o nome do recurso, sem o sufixo `Resource`. Levam `#[SchemaName]` sempre.
+- **Nomes de schema** batem `^[A-Za-z][A-Za-z0-9]*$` — sem `_`, `-` ou `.`.
+
+```php
+#[SchemaName('PedidoCriarCategoria')]
+final class CriarCategoriaRequest extends FormRequest { /* ... */ }
+
+#[SchemaName('CategoriaDocumento')]
+final class CategoriaDocumentoResource extends JsonResource { /* ... */ }
+```
+
+**Enums na validação:** `Rule::enum(X::class)`, nunca `Rule::in(array_column(X::cases(), 'value'))`
+— só a primeira forma faz o enum sair nomeado no contrato em vez de inline em cada uso. A chave da
+mensagem PT correspondente é `.enum`, não `.in`.
+
+> Requisitos completos e respectivas guardas automáticas: `02-shared/contratos-por-camada.md`,
+> secção "Contrato OpenAPI — 6 requisitos".
+
+---
+
 ## Chaves primárias e estrangeiras
 
 - **Sempre UUID** via `HasUuids` — nunca IDs incrementais.
