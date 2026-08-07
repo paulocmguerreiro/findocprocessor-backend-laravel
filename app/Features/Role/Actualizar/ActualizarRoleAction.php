@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Features\Role\Actualizar;
 
+use App\Shared\Enums\Permissao;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -25,7 +26,9 @@ final class ActualizarRoleAction
                 $role->save();
             }
 
-            $role->syncPermissions($dados->permissoes);
+            // `from()` e não `tryFrom()`: um slug fora do catálogo é um defeito e tem de
+            // falhar alto, em vez de ser sincronizado em silêncio como permissão inexistente.
+            $role->syncPermissions(array_map(Permissao::from(...), $dados->permissoes));
 
             return $role->load('permissions');
         });

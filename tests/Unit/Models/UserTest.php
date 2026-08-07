@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Shared\Enums\Permissao;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\PermissionRegistrar;
 use Spatie\Permission\Traits\HasRoles;
@@ -31,20 +32,20 @@ describe('Roles e Permissions', function (): void {
         $utilizador = User::factory()->create();
         $utilizador->assignRole('admin');
 
-        expect($utilizador->hasPermissionTo('entidades.ver'))->toBeTrue();
+        expect($utilizador->hasPermissionTo(Permissao::EntidadesVer))->toBeTrue();
     });
 
     it('utilizador não tem permissão entidades.criar', function (): void {
         $utilizador = User::factory()->create();
         $utilizador->assignRole('utilizador');
 
-        expect($utilizador->hasPermissionTo('entidades.criar'))->toBeFalse();
+        expect($utilizador->hasPermissionTo(Permissao::EntidadesCriar))->toBeFalse();
     });
 
     it('utilizador tem permissão entidades.ver', function (): void {
         $utilizador = User::factory()->create();
         $utilizador->assignRole('utilizador');
 
-        expect($utilizador->hasPermissionTo('entidades.ver'))->toBeTrue();
+        expect($utilizador->hasPermissionTo(Permissao::EntidadesVer))->toBeTrue();
     });
 });

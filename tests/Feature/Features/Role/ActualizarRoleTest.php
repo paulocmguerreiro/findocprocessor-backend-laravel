@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Shared\Enums\Permissao;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
@@ -26,7 +27,7 @@ describe('autenticado como admin', function (): void {
             ->assertJsonPath('data.nome', 'editor')
             ->assertJsonCount(1, 'data.permissoes');
 
-        expect($role->refresh()->hasPermissionTo('entidades.ver'))->toBeFalse();
+        expect($role->refresh()->hasPermissionTo(Permissao::EntidadesVer))->toBeFalse();
     });
 
     it('actualiza nome e permissões', function (): void {
