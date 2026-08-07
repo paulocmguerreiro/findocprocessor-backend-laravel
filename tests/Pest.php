@@ -270,3 +270,31 @@ function schemasDoCorpo(array $corpo): array
 
     return $schemas;
 }
+
+/**
+ * Nomes de schema referenciados por um schema de corpo, direto ou via `anyOf`.
+ *
+ * O 422 dos endpoints com erro de domínio acumula validação e domínio num `anyOf`;
+ * este helper devolve os dois casos na mesma forma.
+ *
+ * @param  array<array-key, mixed>  $schema
+ * @return list<string>
+ */
+function referenciasDoSchema(array $schema): array
+{
+    if (isset($schema['$ref']) && is_string($schema['$ref'])) {
+        return [basename($schema['$ref'])];
+    }
+
+    $referencias = [];
+
+    foreach (normalizarNoDoContrato($schema['anyOf'] ?? null) as $alternativa) {
+        $referencia = normalizarNoDoContrato($alternativa)['$ref'] ?? null;
+
+        if (is_string($referencia)) {
+            $referencias[] = basename($referencia);
+        }
+    }
+
+    return $referencias;
+}

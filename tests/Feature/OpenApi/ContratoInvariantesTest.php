@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Shared\OpenApi\CatalogoEnvelopesErro;
+use App\Shared\OpenApi\RespostaErroDominio;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -65,24 +66,39 @@ it('nunca regista envelopes em components.responses, que o gerador de tipos do f
     expect($respostas)->toBeEmpty();
 });
 
-it('liga cada resposta de erro ao envelope nomeado do catálogo', function (): void {
+/**
+ * Toda a resposta de erro referencia envelopes do catálogo — nunca a forma por
+ * omissão do Laravel (`{message, errors}`), que não é o que a app devolve.
+ *
+ * O 422 dos endpoints com erro de domínio é um `anyOf`; cada alternativa é
+ * verificada por si, e o estado declarado no catálogo tem de bater com o da
+ * resposta (senão um envelope 404 poderia estar pendurado num 422).
+ */
+it('liga cada resposta de erro a envelopes do catálogo com o estado correspondente', function (): void {
+    $envelopes = CatalogoEnvelopesErro::schemas();
+    $estadosComEnvelope = array_keys(CatalogoEnvelopesErro::POR_ESTADO);
     $desligadas = [];
 
     foreach (operacoesDoContrato() as $entrada) {
         foreach (respostasDaOperacao($entrada['operacao']) as $codigo => $resposta) {
-            $nomeEsperado = CatalogoEnvelopesErro::POR_ESTADO[(int) $codigo] ?? null;
-
-            if ($nomeEsperado === null) {
+            if (! in_array((int) $codigo, $estadosComEnvelope, true)) {
                 continue;
             }
 
-            $referencias = array_map(
-                fn (?array $schema): mixed => $schema['$ref'] ?? null,
-                schemasDoCorpo($resposta),
-            );
+            $rotulo = strtoupper($entrada['metodo']).' '.$entrada['caminho'].' '.$codigo;
 
-            if (! in_array('#/components/schemas/'.$nomeEsperado, $referencias, true)) {
-                $desligadas[] = strtoupper($entrada['metodo']).' '.$entrada['caminho'].' '.$codigo;
+            foreach (schemasDoCorpo($resposta) as $schema) {
+                $referencias = referenciasDoSchema(normalizarNoDoContrato($schema));
+
+                if ($referencias === []) {
+                    $desligadas[] = $rotulo.' (sem referência a envelope)';
+                }
+
+                foreach ($referencias as $nome) {
+                    if (($envelopes[$nome]['estado'] ?? null) !== (int) $codigo) {
+                        $desligadas[] = $rotulo.' → '.$nome;
+                    }
+                }
             }
         }
     }
@@ -122,7 +138,7 @@ it('não declara 429 em rotas sem throttle', function (): void {
     expect($aMais)->toBeEmpty();
 });
 
-it('não declara 422 em operações sem entrada validável', function (): void {
+it('não declara 422 em operações sem entrada validável nem erro de domínio', function (): void {
     $sobredeclaradas = [];
 
     foreach (operacoesDoContrato() as $entrada) {
@@ -131,7 +147,7 @@ it('não declara 422 em operações sem entrada validável', function (): void {
         $temQuery = collect(is_array($parametros) ? $parametros : [])
             ->contains(fn (mixed $parametro): bool => is_array($parametro) && ($parametro['in'] ?? null) === 'query');
 
-        if ($temCorpo || $temQuery) {
+        if ($temCorpo || $temQuery || excecoesDeDominioDeclaradas($entrada['caminho'], $entrada['metodo']) !== []) {
             continue;
         }
 
@@ -200,6 +216,36 @@ it('exige bearerAuth nas rotas autenticadas e deixa o login explicitamente públ
     $seguranca = contratoOpenApiGerado()['security'] ?? [];
     expect($seguranca)->toBe([['bearerAuth' => []]]);
 });
+
+/**
+ * Exceções de domínio declaradas por `#[RespostaErroDominio]` no Controller da rota.
+ *
+ * @return list<string>
+ */
+function excecoesDeDominioDeclaradas(string $caminho, string $metodo): array
+{
+    $uri = 'api/'.ltrim($caminho, '/');
+
+    foreach (Route::getRoutes()->getRoutes() as $rota) {
+        if ($rota->uri() !== $uri || ! in_array(strtoupper($metodo), $rota->methods(), true)) {
+            continue;
+        }
+
+        $controlador = $rota->getControllerClass();
+        $acao = $rota->getActionMethod();
+
+        if ($controlador === null || ! method_exists($controlador, $acao)) {
+            return [];
+        }
+
+        return array_map(
+            fn (ReflectionAttribute $atributo): string => $atributo->newInstance()->excecao,
+            new ReflectionMethod($controlador, $acao)->getAttributes(RespostaErroDominio::class),
+        );
+    }
+
+    return [];
+}
 
 /**
  * Caminhos, dentro de um nó do contrato, onde aparece um `enum` inline.

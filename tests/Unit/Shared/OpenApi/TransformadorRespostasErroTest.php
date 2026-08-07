@@ -76,6 +76,20 @@ it('acrescenta o 429 numa rota com throttle que ainda não o declara', function 
     expect($respostas429)->toHaveCount(1);
 });
 
+/**
+ * Um caminho sem rota Laravel correspondente não tem Controller onde ler atributos
+ * nem middleware onde ver `throttle:` — o transformer deixa a operação como está,
+ * em vez de rebentar.
+ */
+it('ignora operações cujo caminho não corresponde a nenhuma rota', function (): void {
+    $operacao = Operation::make('post');
+    $documentoOpenApi = construirDocumentoComOperacao('caminho/que-nao-existe', $operacao);
+
+    aplicarTransformador($documentoOpenApi);
+
+    expect($operacao->responses)->toBeEmpty();
+});
+
 it('remove de components.responses as respostas inferidas das exceções do Laravel', function (): void {
     $documentoOpenApi = construirDocumentoComOperacao('auth/login', Operation::make('post'));
     $documentoOpenApi->components->responses[AuthenticationException::class] = Response::make(EstadoHttp::HTTP_UNAUTHORIZED);

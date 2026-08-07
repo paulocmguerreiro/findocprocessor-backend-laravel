@@ -476,11 +476,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorNaoAutenticado'
         422:
-          description: 'Dados do pedido inválidos.'
+          description: 'Dados do pedido inválidos. Já existe um documento com o mesmo conteúdo.'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorValidacao'
+                anyOf:
+                  - $ref: '#/components/schemas/ErrorValidacao'
+                  - $ref: '#/components/schemas/ErrorDocumentoDuplicado'
         429:
           description: 'Limite de pedidos excedido.'
           content:
@@ -649,11 +651,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorNaoAutenticado'
         422:
-          description: 'Dados do pedido inválidos.'
+          description: 'Dados do pedido inválidos. Já existe um documento com o mesmo conteúdo.'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorValidacao'
+                anyOf:
+                  - $ref: '#/components/schemas/ErrorValidacao'
+                  - $ref: '#/components/schemas/ErrorDocumentoDuplicado'
   '/documentos/{documento}':
     get:
       operationId: documentos.show
@@ -904,11 +908,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorNaoAutenticado'
         422:
-          description: 'Dados do pedido inválidos.'
+          description: 'Dados do pedido inválidos. Transição de estado do documento não permitida a partir do estado atual.'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorValidacao'
+                anyOf:
+                  - $ref: '#/components/schemas/ErrorValidacao'
+                  - $ref: '#/components/schemas/ErrorTransicaoInvalida'
   /entidades:
     get:
       operationId: entidades.index
@@ -1348,6 +1354,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorNaoAutenticado'
+        422:
+          description: 'Fusão de entidades não permitida pelas regras de negócio.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorAgrupamentoInvalido'
   /roles:
     get:
       operationId: roles.index
@@ -2506,6 +2518,22 @@ components:
         - e_empresa_aplicacao
         - deleted_at
       title: Entidade
+    ErrorAgrupamentoInvalido:
+      type: object
+      description: 'Fusão de entidades não permitida pelas regras de negócio.'
+      properties:
+        status:
+          type: integer
+          examples:
+            - 422
+        detail:
+          type: string
+          examples:
+            - 'A entidade principal e a secundária têm de ser distintas.'
+      required:
+        - status
+        - detail
+      title: ErrorAgrupamentoInvalido
     ErrorDemasiadosPedidos:
       type: object
       description: 'Limite de pedidos excedido.'
@@ -2522,6 +2550,22 @@ components:
         - status
         - detail
       title: ErrorDemasiadosPedidos
+    ErrorDocumentoDuplicado:
+      type: object
+      description: 'Já existe um documento com o mesmo conteúdo.'
+      properties:
+        status:
+          type: integer
+          examples:
+            - 422
+        detail:
+          type: string
+          examples:
+            - 'Já existe um documento com o mesmo conteúdo (hash a1b2c3d4…).'
+      required:
+        - status
+        - detail
+      title: ErrorDocumentoDuplicado
     ErrorNaoAutenticado:
       type: object
       description: 'Pedido sem autenticação válida.'
@@ -2570,6 +2614,22 @@ components:
         - status
         - detail
       title: ErrorSemPermissao
+    ErrorTransicaoInvalida:
+      type: object
+      description: 'Transição de estado do documento não permitida a partir do estado atual.'
+      properties:
+        status:
+          type: integer
+          examples:
+            - 422
+        detail:
+          type: string
+          examples:
+            - 'Transição de estado inválida: de "PROCESSADO" para "PENDENTE".'
+      required:
+        - status
+        - detail
+      title: ErrorTransicaoInvalida
     ErrorValidacao:
       type: object
       description: 'Dados do pedido inválidos.'

@@ -7,6 +7,7 @@ namespace App\Features\Entidade;
 use App\Features\Entidade\Actualizar\ActualizarEntidadeAction;
 use App\Features\Entidade\Actualizar\ActualizarEntidadeDto;
 use App\Features\Entidade\Actualizar\ActualizarEntidadeRequest;
+use App\Features\Entidade\Agrupar\AgrupamentoInvalidoException;
 use App\Features\Entidade\Agrupar\AgruparEntidadeAction;
 use App\Features\Entidade\Agrupar\AgruparEntidadeRequest;
 use App\Features\Entidade\Criar\CriarEntidadeAction;
@@ -28,6 +29,7 @@ use App\Models\Entidade;
 use App\Shared\Enums\DirecaoOrdenacao;
 use App\Shared\Enums\FiltroEstadoRegisto;
 use App\Shared\Http\ApiResponse;
+use App\Shared\OpenApi\RespostaErroDominio;
 use Illuminate\Http\JsonResponse;
 
 final class EntidadeController extends Controller
@@ -109,6 +111,7 @@ final class EntidadeController extends Controller
     /**
      * Agrupa duas entidades duplicadas, mantendo a principal.
      */
+    #[RespostaErroDominio(AgrupamentoInvalidoException::class)]
     public function agruparCom(AgruparEntidadeRequest $pedido, Entidade $principal, Entidade $secundaria, AgruparEntidadeAction $accao): JsonResponse
     {
         return ApiResponse::devolverSucesso(new EntidadeResource($accao->handle($principal, $secundaria)));
