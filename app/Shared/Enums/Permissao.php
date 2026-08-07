@@ -21,33 +21,33 @@ enum Permissao: string
 {
     case CategoriasDocumentoVer = 'categorias-documento.ver';
     case CategoriasDocumentoCriar = 'categorias-documento.criar';
-    case CategoriasDocumentoAtualizar = 'categorias-documento.actualizar';
+    case CategoriasDocumentoAtualizar = 'categorias-documento.atualizar';
     case CategoriasDocumentoEliminar = 'categorias-documento.eliminar';
 
     case DocumentosVer = 'documentos.ver';
     case DocumentosCriar = 'documentos.criar';
-    case DocumentosAtualizar = 'documentos.actualizar';
+    case DocumentosAtualizar = 'documentos.atualizar';
     case DocumentosEliminar = 'documentos.eliminar';
 
     case EntidadesVer = 'entidades.ver';
     case EntidadesCriar = 'entidades.criar';
-    case EntidadesAtualizar = 'entidades.actualizar';
+    case EntidadesAtualizar = 'entidades.atualizar';
     case EntidadesEliminar = 'entidades.eliminar';
     case EntidadesAgrupar = 'entidades.agrupar';
 
     case RolesVer = 'roles.ver';
     case RolesCriar = 'roles.criar';
-    case RolesAtualizar = 'roles.actualizar';
+    case RolesAtualizar = 'roles.atualizar';
     case RolesEliminar = 'roles.eliminar';
 
     case TiposDocumentoVer = 'tipos-documento.ver';
     case TiposDocumentoCriar = 'tipos-documento.criar';
-    case TiposDocumentoAtualizar = 'tipos-documento.actualizar';
+    case TiposDocumentoAtualizar = 'tipos-documento.atualizar';
     case TiposDocumentoEliminar = 'tipos-documento.eliminar';
 
     case UtilizadoresVer = 'utilizadores.ver';
     case UtilizadoresCriar = 'utilizadores.criar';
-    case UtilizadoresAtualizar = 'utilizadores.actualizar';
+    case UtilizadoresAtualizar = 'utilizadores.atualizar';
     case UtilizadoresEliminar = 'utilizadores.eliminar';
     case UtilizadoresAnonimizar = 'utilizadores.anonimizar';
     case UtilizadoresAtribuirRole = 'utilizadores.atribuir-role';

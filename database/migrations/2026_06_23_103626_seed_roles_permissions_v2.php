@@ -16,7 +16,7 @@ return new class extends Migration
         $novasPermissions = [
             'roles.ver',
             'roles.criar',
-            'roles.actualizar',
+            'roles.atualizar',
             'roles.eliminar',
             'utilizadores.atribuir-role',
         ];
@@ -35,7 +35,7 @@ return new class extends Migration
         Permission::whereIn('name', [
             'roles.ver',
             'roles.criar',
-            'roles.actualizar',
+            'roles.atualizar',
             'roles.eliminar',
             'utilizadores.atribuir-role',
         ])->delete();

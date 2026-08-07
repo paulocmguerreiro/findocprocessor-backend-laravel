@@ -55,6 +55,15 @@ it('não repete valores entre cases', function (): void {
 });
 
 /**
+ * Guarda da grafia AO90 nos slugs. É a única alteração de dados desta issue e a
+ * mais fácil de reintroduzir por distração — um `*.actualizar` novo passaria
+ * despercebido, porque a coincidência com a BD continuaria a bater.
+ */
+it('não usa grafia pré-AO90 em nenhum slug', function (): void {
+    expect(permissoesDoCatalogo())->each->not->toContain('actualizar');
+});
+
+/**
  * O slug é `<recurso>.<ação>` — o formato que as policies verificam e que o
  * `roles.permissoes` do contrato expõe.
  */
