@@ -23,13 +23,13 @@ final class RoleResource extends JsonResource
      * dados fora do catálogo é um defeito e tem de falhar alto — filtrar em silêncio
      * esconderia exatamente a divergência que o enum existe para impedir.
      *
-     * @return array{id: int|string, nome: string, permissoes: array<int, Permissao>}
+     * @return array{id: int, nome: string, permissoes: array<int, Permissao>}
      */
     #[\Override]
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            'id' => (int) $this->id,
             'nome' => $this->name,
             'permissoes' => $this->permissions
                 ->sortBy('name')
