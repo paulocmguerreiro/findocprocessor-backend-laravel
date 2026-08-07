@@ -25,6 +25,9 @@ use Illuminate\Http\JsonResponse;
 
 final class TipoDocumentoController extends Controller
 {
+    /**
+     * Lista os tipos de documento, com paginação por cursor.
+     */
     public function index(ListarTiposDocumentoRequest $pedido, ListarTiposDocumentoAction $accao): JsonResponse
     {
         /** @var array{per_page?: string, sort?: string, direction?: string, id_categoria?: string} $parametrosValidados */
@@ -42,6 +45,9 @@ final class TipoDocumentoController extends Controller
         );
     }
 
+    /**
+     * Cria um tipo de documento.
+     */
     public function store(CriarTipoDocumentoRequest $pedido, CriarTipoDocumentoAction $accao): JsonResponse
     {
         $tipoDocumento = $accao->handle(CriarTipoDocumentoDto::fromRequest($pedido));
@@ -49,6 +55,9 @@ final class TipoDocumentoController extends Controller
         return ApiResponse::devolverCriado(new TipoDocumentoResource($tipoDocumento));
     }
 
+    /**
+     * Devolve um tipo de documento.
+     */
     public function show(VerTipoDocumentoRequest $pedido, TipoDocumento $tipos_documento, VerTipoDocumentoAction $accao): JsonResponse
     {
         return ApiResponse::devolverSucesso(
@@ -56,6 +65,9 @@ final class TipoDocumentoController extends Controller
         );
     }
 
+    /**
+     * Atualiza um tipo de documento.
+     */
     public function update(ActualizarTipoDocumentoRequest $pedido, TipoDocumento $tipos_documento, ActualizarTipoDocumentoAction $accao): JsonResponse
     {
         $tipoDocumento = $accao->handle($tipos_documento, ActualizarTipoDocumentoDto::fromRequest($pedido));
@@ -63,6 +75,9 @@ final class TipoDocumentoController extends Controller
         return ApiResponse::devolverSucesso(new TipoDocumentoResource($tipoDocumento));
     }
 
+    /**
+     * Elimina um tipo de documento.
+     */
     public function destroy(EliminarTipoDocumentoRequest $pedido, TipoDocumento $tipos_documento, EliminarTipoDocumentoAction $accao): JsonResponse
     {
         $accao->handle($tipos_documento);

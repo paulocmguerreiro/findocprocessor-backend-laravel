@@ -19,6 +19,8 @@ use Illuminate\Http\Request;
 final class AuthController extends Controller
 {
     /**
+     * Autentica um utilizador e emite um token de acesso.
+     *
      * @throws \Throwable
      */
     public function login(LoginRequest $pedido, LoginAction $accao): JsonResponse
@@ -29,6 +31,8 @@ final class AuthController extends Controller
     }
 
     /**
+     * Revoga o token de acesso em uso.
+     *
      * @throws \Throwable
      */
     public function logout(Request $pedido, LogoutAction $accao): JsonResponse
@@ -41,6 +45,8 @@ final class AuthController extends Controller
     }
 
     /**
+     * Emite um token de acesso adicional com o nome indicado.
+     *
      * @throws \Throwable
      */
     public function criarToken(CriarTokenRequest $pedido, CriarTokenAction $accao): JsonResponse

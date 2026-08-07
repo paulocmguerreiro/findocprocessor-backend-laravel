@@ -143,6 +143,24 @@ it('não declara 422 em operações sem entrada validável', function (): void {
     expect($sobredeclaradas)->toBeEmpty();
 });
 
+/**
+ * O gerador põe a primeira linha do docblock do método em `summary`; exigir esse
+ * campo é exigir que o método tenha docblock, que é a regra que se quer guardar.
+ */
+it('não deixa nenhuma operação sem descrição', function (): void {
+    $semDescricao = [];
+
+    foreach (operacoesDoContrato() as $entrada) {
+        $descricao = $entrada['operacao']['summary'] ?? '';
+
+        if (! is_string($descricao) || trim($descricao) === '') {
+            $semDescricao[] = strtoupper($entrada['metodo']).' '.$entrada['caminho'];
+        }
+    }
+
+    expect($semDescricao)->toBeEmpty();
+});
+
 it('nomeia todos os schemas em ^[A-Za-z][A-Za-z0-9]*$, sem o que a colisão de basename é silenciosa', function (): void {
     expect(array_keys(schemasDoContrato()))->each->toMatch('/^[A-Za-z][A-Za-z0-9]*$/');
 });
