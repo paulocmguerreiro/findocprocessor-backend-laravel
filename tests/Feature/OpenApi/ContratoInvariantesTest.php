@@ -206,6 +206,44 @@ it('nomeia todos os schemas em ^[A-Za-z][A-Za-z0-9]*$, sem o que a colisão de b
     expect(array_keys(schemasDoContrato()))->each->toMatch('/^[A-Za-z][A-Za-z0-9]*$/');
 });
 
+/**
+ * Requisito 1, lado do contrato. Um FormRequest ou Resource exposto sem `#[SchemaName]`
+ * herda o `class_basename()` — e é exatamente isso que este teste apanha. Ao contrário
+ * do ArchTest, não precisa de saber quais estão expostos: se não está exposto, não
+ * aparece aqui.
+ */
+it('não deixa nenhum nome de schema herdado do basename da classe PHP', function (): void {
+    $herdados = array_values(array_filter(
+        array_keys(schemasDoContrato()),
+        fn (string $nome): bool => str_ends_with($nome, 'Request') || str_ends_with($nome, 'Resource'),
+    ));
+
+    expect($herdados)->toBeEmpty();
+});
+
+/**
+ * Requisito 2, lado do contrato: o nome interno é `<Acao><Feature>Request`, o público
+ * é `Pedido<Acao><Feature>`. Só os schemas de corpo de pedido seguem esta convenção —
+ * os de resposta usam o nome do recurso.
+ */
+it('prefixa com Pedido todo o schema de corpo de pedido', function (): void {
+    $semPrefixo = [];
+
+    foreach (operacoesDoContrato() as $entrada) {
+        $corpo = normalizarNoDoContrato($entrada['operacao']['requestBody'] ?? null);
+
+        foreach (schemasDoCorpo($corpo) as $schema) {
+            foreach (referenciasDoSchema(normalizarNoDoContrato($schema)) as $nome) {
+                if (! str_starts_with($nome, 'Pedido')) {
+                    $semPrefixo[] = strtoupper($entrada['metodo']).' '.$entrada['caminho'].' → '.$nome;
+                }
+            }
+        }
+    }
+
+    expect($semPrefixo)->toBeEmpty();
+});
+
 it('exige bearerAuth nas rotas autenticadas e deixa o login explicitamente público', function (): void {
     $operacoesPorRota = collect(operacoesDoContrato())
         ->keyBy(fn (array $entrada): string => strtoupper($entrada['metodo']).' '.$entrada['caminho']);
