@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Dedoc\Scramble\Generator;
+use Dedoc\Scramble\Scramble;
 use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
@@ -151,4 +153,120 @@ function itemPorId(TestResponse $resposta, string $chave, string $id): array
     }
 
     return [];
+}
+
+/**
+ * Documento OpenAPI gerado a partir do código, em memória.
+ *
+ * É a mesma geração que `php artisan openapi:gerar` escreve em disco — os testes
+ * de contrato asseveram invariantes sobre o documento, não sobre o ficheiro
+ * commitado, para não dependerem da ordem das tarefas nem do estado do repo.
+ * A geração analisa todas as rotas e é cara; como é determinística (RNF-03),
+ * memoiza-se por processo.
+ *
+ * @return array<array-key, mixed>
+ */
+function contratoOpenApiGerado(): array
+{
+    static $contrato = null;
+
+    $contrato ??= normalizarNoDoContrato(
+        app(Generator::class)(Scramble::getGeneratorConfig(Scramble::DEFAULT_API)),
+    );
+
+    return $contrato;
+}
+
+/**
+ * Nó do documento OpenAPI, tipado como array.
+ *
+ * O documento é uma estrutura JSON sem classe própria: qualquer descida propaga
+ * `mixed`. Este helper faz a única narrowing necessária, uma vez, e as chaves
+ * ficam `array-key` porque os códigos de estado (`200`, `422`) são numéricos.
+ *
+ * @return array<array-key, mixed>
+ */
+function normalizarNoDoContrato(mixed $noDoContrato): array
+{
+    return is_array($noDoContrato) ? $noDoContrato : [];
+}
+
+/**
+ * Operações do contrato, achatadas em lista com o caminho e o método HTTP.
+ *
+ * @return list<array{caminho: string, metodo: string, operacao: array<array-key, mixed>}>
+ */
+function operacoesDoContrato(): array
+{
+    $operacoes = [];
+
+    foreach (normalizarNoDoContrato(contratoOpenApiGerado()['paths'] ?? null) as $caminho => $metodos) {
+        foreach (normalizarNoDoContrato($metodos) as $metodo => $operacao) {
+            if (is_array($operacao)) {
+                $operacoes[] = [
+                    'caminho' => (string) $caminho,
+                    'metodo' => (string) $metodo,
+                    'operacao' => $operacao,
+                ];
+            }
+        }
+    }
+
+    return $operacoes;
+}
+
+/**
+ * Schemas nomeados do contrato (`components.schemas`).
+ *
+ * @return array<array-key, array<array-key, mixed>>
+ */
+function schemasDoContrato(): array
+{
+    $componentes = normalizarNoDoContrato(contratoOpenApiGerado()['components'] ?? null);
+    $schemas = [];
+
+    foreach (normalizarNoDoContrato($componentes['schemas'] ?? null) as $nome => $schema) {
+        if (is_array($schema)) {
+            $schemas[$nome] = $schema;
+        }
+    }
+
+    return $schemas;
+}
+
+/**
+ * Respostas de uma operação do contrato, indexadas pelo código de estado.
+ *
+ * @param  array<array-key, mixed>  $operacao
+ * @return array<array-key, array<array-key, mixed>>
+ */
+function respostasDaOperacao(array $operacao): array
+{
+    $respostas = [];
+
+    foreach (normalizarNoDoContrato($operacao['responses'] ?? null) as $codigo => $resposta) {
+        if (is_array($resposta)) {
+            $respostas[$codigo] = $resposta;
+        }
+    }
+
+    return $respostas;
+}
+
+/**
+ * Schemas de corpo (`content.<tipo>.schema`) de um `requestBody` ou de uma resposta.
+ *
+ * @param  array<array-key, mixed>  $corpo
+ * @return array<array-key, array<array-key, mixed>|null>
+ */
+function schemasDoCorpo(array $corpo): array
+{
+    $schemas = [];
+
+    foreach (normalizarNoDoContrato($corpo['content'] ?? null) as $tipoMedia => $media) {
+        $schema = normalizarNoDoContrato($media)['schema'] ?? null;
+        $schemas[$tipoMedia] = is_array($schema) ? $schema : null;
+    }
+
+    return $schemas;
 }
