@@ -7,6 +7,7 @@ use App\Features\TipoDocumento\TipoDocumentoResource;
 use App\Models\CategoriaDocumento;
 use App\Models\TipoDocumento;
 use App\Shared\Enums\PosicaoEmpresaMae;
+use App\Shared\Enums\TipoMovimento;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->use(RefreshDatabase::class);
@@ -28,7 +29,7 @@ describe('Campos escalares', function (): void {
         expect($resultado['id'])->toBe($tipoDocumento->id)
             ->and($resultado['nome'])->toBe('Fatura Fornecedor')
             ->and($resultado['descricao'])->toBe('Descrição de teste')
-            ->and($resultado['posicao_empresa_mae'])->toBe('fornecedor')
+            ->and($resultado['posicao_empresa_mae'])->toBe(PosicaoEmpresaMae::Fornecedor)
             ->and($resultado['espera_data_documento'])->toBeTrue()
             ->and($resultado['espera_fornecedor'])->toBeFalse()
             ->and($resultado['espera_cliente'])->toBeTrue()
@@ -65,7 +66,7 @@ describe('categoria e tipo_movimento', function (): void {
 
         $resultado = new TipoDocumentoResource($tipoDocumento)->resolve(request());
 
-        expect($resultado['tipo_movimento'])->toBe('debito');
+        expect($resultado['tipo_movimento'])->toBe(TipoMovimento::Debito);
     });
 
     it('devolve tipo_movimento null quando a categoria não existe', function (): void {

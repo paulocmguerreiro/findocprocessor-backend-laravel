@@ -29,7 +29,7 @@ class CriarCategoriaRequest extends FormRequest
         return [
             'nome' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('categorias_documento', 'slug')],
-            'tipo_movimento' => ['required', 'string', Rule::in(array_column(TipoMovimento::cases(), 'value'))],
+            'tipo_movimento' => ['required', 'string', Rule::enum(TipoMovimento::class)],
         ];
     }
 
@@ -49,7 +49,7 @@ class CriarCategoriaRequest extends FormRequest
             'slug.unique' => 'Já existe uma Categoria com este identificador da URL.',
             'tipo_movimento.required' => 'O tipo de movimento é obrigatório.',
             'tipo_movimento.string' => 'O tipo de movimento deve ser texto.',
-            'tipo_movimento.in' => 'O tipo de movimento indicado não é válido.',
+            'tipo_movimento.enum' => 'O tipo de movimento indicado não é válido.',
         ];
     }
 }

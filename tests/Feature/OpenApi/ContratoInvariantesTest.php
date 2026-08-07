@@ -161,6 +161,31 @@ it('não deixa nenhuma operação sem descrição', function (): void {
     expect($semDescricao)->toBeEmpty();
 });
 
+/**
+ * Sem enums nomeados o frontend não consegue gerar os `*_VALUES` com verificação
+ * de exaustividade: um `enum` inline repete-se em cada uso e não tem nome.
+ *
+ * Os cabeçalhos de resposta ficam de fora — o `Transfer-Encoding: chunked` é uma
+ * constante do protocolo HTTP, não um enum de domínio.
+ */
+it('não deixa nenhum enum inline nas operações — todos são schemas nomeados', function (): void {
+    expect(localizarEnumsInline(normalizarNoDoContrato(contratoOpenApiGerado()['paths'] ?? null), 'paths'))
+        ->toBeEmpty();
+});
+
+it('não deixa nenhum enum inline aninhado nos schemas nomeados', function (): void {
+    $inline = [];
+
+    foreach (schemasDoContrato() as $nome => $schema) {
+        // O `enum` na raiz de um schema de enum nomeado é precisamente o que se quer.
+        unset($schema['enum']);
+
+        $inline = [...$inline, ...localizarEnumsInline($schema, 'schemas/'.$nome)];
+    }
+
+    expect($inline)->toBeEmpty();
+});
+
 it('nomeia todos os schemas em ^[A-Za-z][A-Za-z0-9]*$, sem o que a colisão de basename é silenciosa', function (): void {
     expect(array_keys(schemasDoContrato()))->each->toMatch('/^[A-Za-z][A-Za-z0-9]*$/');
 });
@@ -175,6 +200,36 @@ it('exige bearerAuth nas rotas autenticadas e deixa o login explicitamente públ
     $seguranca = contratoOpenApiGerado()['security'] ?? [];
     expect($seguranca)->toBe([['bearerAuth' => []]]);
 });
+
+/**
+ * Caminhos, dentro de um nó do contrato, onde aparece um `enum` inline.
+ *
+ * @param  array<array-key, mixed>  $no
+ * @return list<string>
+ */
+function localizarEnumsInline(array $no, string $caminho): array
+{
+    $encontrados = [];
+
+    foreach ($no as $chave => $valor) {
+        // Constantes do protocolo HTTP, não enums de domínio.
+        if ($chave === 'headers') {
+            continue;
+        }
+
+        if ($chave === 'enum' && is_array($valor)) {
+            $encontrados[] = $caminho;
+
+            continue;
+        }
+
+        if (is_array($valor)) {
+            $encontrados = [...$encontrados, ...localizarEnumsInline($valor, $caminho.'/'.$chave)];
+        }
+    }
+
+    return $encontrados;
+}
 
 /**
  * Middleware `throttle:` da rota Laravel correspondente a uma operação do contrato.

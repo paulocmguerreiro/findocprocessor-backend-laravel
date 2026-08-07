@@ -6,6 +6,8 @@ namespace App\Features\TipoDocumento;
 
 use App\Features\CategoriaDocumento\CategoriaDocumentoResource;
 use App\Models\TipoDocumento;
+use App\Shared\Enums\PosicaoEmpresaMae;
+use App\Shared\Enums\TipoMovimento;
 use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -20,8 +22,8 @@ final class TipoDocumentoResource extends JsonResource
      *     nome: string,
      *     descricao: string,
      *     categoria: CategoriaDocumentoResource,
-     *     tipo_movimento: string|null,
-     *     posicao_empresa_mae: string,
+     *     tipo_movimento: TipoMovimento|null,
+     *     posicao_empresa_mae: PosicaoEmpresaMae,
      *     espera_data_documento: bool,
      *     espera_fornecedor: bool,
      *     espera_cliente: bool,
@@ -38,8 +40,8 @@ final class TipoDocumentoResource extends JsonResource
             'nome' => $this->nome,
             'descricao' => $this->descricao,
             'categoria' => CategoriaDocumentoResource::make($this->whenLoaded('categoria')),
-            'tipo_movimento' => $this->categoria?->tipo_movimento?->value,
-            'posicao_empresa_mae' => $this->posicao_empresa_mae->value,
+            'tipo_movimento' => $this->categoria?->tipo_movimento,
+            'posicao_empresa_mae' => $this->posicao_empresa_mae,
             'espera_data_documento' => $this->espera_data_documento,
             'espera_fornecedor' => $this->espera_fornecedor,
             'espera_cliente' => $this->espera_cliente,

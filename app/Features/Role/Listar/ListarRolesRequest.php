@@ -24,8 +24,8 @@ final class ListarRolesRequest extends FormRequest
     {
         return [
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-            'sort' => ['sometimes', 'string', Rule::in(array_column(CampoOrdenacaoRoles::cases(), 'value'))],
-            'direction' => ['sometimes', 'string', Rule::in(array_column(DirecaoOrdenacao::cases(), 'value'))],
+            'sort' => ['sometimes', 'string', Rule::enum(CampoOrdenacaoRoles::class)],
+            'direction' => ['sometimes', 'string', Rule::enum(DirecaoOrdenacao::class)],
             'cursor' => ['sometimes', 'string'],
         ];
     }
@@ -38,8 +38,8 @@ final class ListarRolesRequest extends FormRequest
             'per_page.integer' => 'O número de registos por página deve ser um número inteiro.',
             'per_page.min' => 'O número de registos por página deve ser pelo menos 1.',
             'per_page.max' => 'O número de registos por página não pode ser superior a 100.',
-            'sort.in' => 'O campo de ordenação indicado não é válido.',
-            'direction.in' => 'A direcção de ordenação indicada não é válida.',
+            'sort.enum' => 'O campo de ordenação indicado não é válido.',
+            'direction.enum' => 'A direcção de ordenação indicada não é válida.',
         ];
     }
 }

@@ -7,6 +7,7 @@ namespace App\Features\Documento;
 use App\Features\CategoriaDocumento\CategoriaDocumentoResource;
 use App\Features\Entidade\EntidadeResource;
 use App\Models\Documento;
+use App\Shared\Enums\EstadoDocumento;
 use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -19,7 +20,7 @@ final class DocumentoResource extends JsonResource
     /**
      * @return array{
      *     id: string,
-     *     estado: string,
+     *     estado: EstadoDocumento,
      *     id_responsavel: int|null,
      *     fornecedor: EntidadeResource,
      *     cliente: EntidadeResource,
@@ -38,7 +39,7 @@ final class DocumentoResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'estado' => $this->estado->value,
+            'estado' => $this->estado,
             'id_responsavel' => $this->id_responsavel,
             'fornecedor' => EntidadeResource::make($this->whenLoaded('fornecedor')),
             'cliente' => EntidadeResource::make($this->whenLoaded('cliente')),

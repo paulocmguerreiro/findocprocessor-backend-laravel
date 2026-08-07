@@ -26,8 +26,8 @@ final class ListarTiposDocumentoRequest extends FormRequest
     {
         return [
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
-            'sort' => ['sometimes', 'string', Rule::in(array_column(CampoOrdenacaoTiposDocumento::cases(), 'value'))],
-            'direction' => ['sometimes', 'string', Rule::in(array_column(DirecaoOrdenacao::cases(), 'value'))],
+            'sort' => ['sometimes', 'string', Rule::enum(CampoOrdenacaoTiposDocumento::class)],
+            'direction' => ['sometimes', 'string', Rule::enum(DirecaoOrdenacao::class)],
             'cursor' => ['sometimes', 'string'],
             'id_categoria' => ['sometimes', 'string', 'uuid', Rule::exists('categorias_documento', 'id')],
         ];
@@ -44,9 +44,9 @@ final class ListarTiposDocumentoRequest extends FormRequest
             'per_page.min' => 'O número de registos por página deve ser pelo menos 1.',
             'per_page.max' => 'O número de registos por página não pode ser superior a 100.',
             'sort.string' => 'O campo de ordenação deve ser texto.',
-            'sort.in' => 'O campo de ordenação indicado não é válido.',
+            'sort.enum' => 'O campo de ordenação indicado não é válido.',
             'direction.string' => 'A direcção de ordenação deve ser texto.',
-            'direction.in' => 'A direcção de ordenação indicada não é válida.',
+            'direction.enum' => 'A direcção de ordenação indicada não é válida.',
             'cursor.string' => 'O cursor de paginação deve ser texto.',
             'id_categoria.string' => 'O identificador da Categoria deve ser texto.',
             'id_categoria.uuid' => 'O identificador da Categoria deve ser um UUID válido.',
