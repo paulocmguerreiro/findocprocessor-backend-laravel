@@ -16,6 +16,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
   - 1243 testes, 100% cobertura + type coverage, Larastan 9 — verde em MySQL
 
 ### Changed
+- **`docs/system_spec/06-config.md` e `07-testing.md` desdobrados em subpastas** (`06-config/`, `07-testing/`) — ambos tinham ultrapassado o limiar de ~200 linhas sinalizado por `actualiza-spec.md`; seguem o mesmo padrão já usado por `01-features/`/`02-shared/`/`03-models/`/`04-infra/`/`05-routes/` (ficheiros-irmãos por tema, indexados directamente em `00-index.md`, sem ficheiro apontador). `CLAUDE.md`, `README.md` e todas as cross-referências activas actualizadas
 - **Issue #124** — Slugs de permissão em grafia AO90: `*.actualizar` → `*.atualizar` (5 migrations de seed editadas no lugar) — exige `migrate:fresh` em qualquer BD de desenvolvimento não recriada. `Rule::enum(Permissao::class)` acumulado a `Rule::exists(Permission::class, 'name')` em `CriarRoleRequest`/`ActualizarRoleRequest` (chave de mensagem PT `.enum`, não `.exists`). `compose.yaml`: nota de rebuild do `vendor/` do container passa do destrutivo `docker compose down -v` para `build` + `--force-recreate --renew-anon-volumes`
 
 ### Added

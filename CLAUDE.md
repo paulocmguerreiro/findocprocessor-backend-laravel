@@ -118,9 +118,9 @@ Ramos opcionais: `AnaliseTexto → AnaliseOcr` (quando falta texto nativo) e `An
 | API externa — extractores de texto (pdfparser/OCR) | `04-infra/extracao-texto.md`                              |
 | Nova rota API                                  | `05-routes/<slug>.md`                                         |
 | Alteração de contrato / rota API (OpenAPI)     | `./openapi.yaml` (raiz) — escrito na Fase 3a (`/documenta-implementacao`) |
-| Nova configuração ou .env var                  | `06-config.md`                                                |
+| Nova configuração ou .env var                  | `06-config/<tema>.md` (ver `00-index.md`)                     |
 | Nova classe `Regra*` (invariante de domínio)   | `02-shared/regras-negocio.md`                                 |
-| Novo/alterado teste ou convenção de teste      | `07-testing.md`                                               |
+| Novo/alterado teste ou convenção de teste      | `07-testing/<tema>.md` (ver `00-index.md`)                    |
 
 ---
 
@@ -206,7 +206,7 @@ composer test                # Pipeline completa — usar localmente e no CI
 
 Padrão dual obrigatório por feature slice: cada Action tem testes em dois locais — `tests/Unit/Features/` (invocação directa, programática) e `tests/Feature/Features/` (via HTTP). O ArchTest exclui enums, FormRequests não-final e traits da regra `actions are final`.
 
-> Detalhe (padrão dual completo, estrutura de ficheiros, ArchTest): `docs/system_spec/07-testing.md`
+> Detalhe (padrão dual completo, estrutura de ficheiros, ArchTest): `docs/system_spec/07-testing/` (ver `00-index.md`)
 
 ---
 

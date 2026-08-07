@@ -73,7 +73,7 @@ Mapa de destinos em `docs/system_spec/` (ler `docs/system_spec/00-index.md` para
 | Enums / HTTP / Estados | `02-shared/enums.md` · `http.md` · `estados.md` |
 | Convenções de Models | `03-models/00-convencoes-models.md` |
 | Transacções / Repositories / Jobs / Cache / APIs | `04-infra/<concern>.md` |
-| Testes | `07-testing.md` |
+| Testes | `07-testing/<tema>.md` (ver `00-index.md`) |
 
 ### 3 — Identificar o(s) ficheiro(s) específico(s)
 
