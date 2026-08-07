@@ -80,7 +80,7 @@
 | Ambiente Docker + paridade de testes (MySQL) | `04-infra/ambiente-docker.md` | implementado                                                                           |
 | CI/CD (GitHub Actions — jobs, gates de qualidade)  | `04-infra/ambiente-docker.md` (secção "CI") | implementado                                                             |
 
-## Rotas e Configuração
+## Rotas
 
 | Área                     | Ficheiro                            |
 | ------------------------ | ----------------------------------- |
@@ -91,10 +91,24 @@
 | Rotas Documento          | `05-routes/documento.md`            |
 | Rotas TipoDocumento      | `05-routes/tipos-documento.md`      |
 | Rotas planeadas          | `05-routes/planeadas.md`            |
-| Configuração e .env      | `06-config.md`                      |
+
+## Configuração
+
+| Área                                                 | Ficheiro                            |
+| ----------------------------------------------------- | ------------------------------------- |
+| `.env` (variáveis planeadas)                         | `06-config/01-env.md`               |
+| Storage — discos de ficheiros (`filesystems.php`)    | `06-config/02-storage.md`           |
+| Pipeline de extração (`extracao.php`, `prism.php`)   | `06-config/03-extracao.md`          |
+| Concorrência do pipeline + malware (`pipeline.php`)  | `06-config/04-pipeline-malware.md`  |
+| OpenAPI (Scramble)                                   | `06-config/05-scramble.md`          |
+| Comando `verificar:producao`                         | `06-config/06-verificar-producao.md` |
 
 ## Testes
 
-| Área                                              | Ficheiro        |
-| ------------------------------------------------- | --------------- |
-| Padrão dual de testes (Unit + Feature) + ArchTest | `07-testing.md` |
+| Área                                                                                 | Ficheiro                                    |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Padrão dual (Unit + Feature), estrutura de ficheiros, excepção OpenAPI                  | `07-testing/01-padrao-dual.md`               |
+| Helpers de autenticação, `describe()` por role, matriz de autorização (3 estados)        | `07-testing/02-autorizacao.md`               |
+| Paralelismo, cache entre workers, ArchTest, concorrência real (2 conexões MySQL)         | `07-testing/03-paralelismo-concorrencia.md`  |
+| Pest 5 (`pest()->use()`, TIA, plugins, PHPStan sobre `tests/`) + pipeline de qualidade    | `07-testing/04-pest-config-qualidade.md`     |
+| Suite E2E do pipeline (`tests/E2E/`, opt-in)                                             | `07-testing/05-e2e.md`                       |

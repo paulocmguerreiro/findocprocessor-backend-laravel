@@ -96,4 +96,4 @@ sobre o documento gerado em memória, não sobre o ficheiro commitado.
 - Nomenclatura PT (ver `02-shared/convencoes-nomenclatura.md`).
 - Tipagem sem `mixed` (ver `02-shared/padroes-tipagem.md`).
 - 100% code coverage e 100% type coverage (`composer test`).
-- Padrão dual de testes — Unit (programático) + Feature (HTTP) (ver `07-testing.md`).
+- Padrão dual de testes — Unit (programático) + Feature (HTTP) (ver `07-testing/01-padrao-dual.md`).

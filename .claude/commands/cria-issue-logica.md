@@ -39,7 +39,7 @@ Selecciona os componentes a incluir nesta issue:
 [ ] Events           — eventos de domínio disparados dentro das Actions
 [ ] Listeners        — reagem a Events (pode ser issue futura)
 [ ] Observers        — reagem a eventos Eloquent do Model (created, updated, deleted…)
-[ ] Testes de feature — endpoints HTTP (matriz de 3 estados: guest→401 / com-permissão→2xx / sem-permissão→403, ver `07-testing.md`) + 404 + Jobs + Observers
+[ ] Testes de feature — endpoints HTTP (matriz de 3 estados: guest→401 / com-permissão→2xx / sem-permissão→403, ver `07-testing/02-autorizacao.md`) + 404 + Jobs + Observers
 ```
 
 Só avançar para o Passo 2b depois de o utilizador confirmar os componentes.
@@ -48,7 +48,7 @@ Só avançar para o Passo 2b depois de o utilizador confirmar os componentes.
 
 Antes de avançar para o Passo 3, ler obrigatoriamente:
 - `docs/system_spec/04-infra/autorizacao.md` — modelo de permissions, padrão de Policy (`hasPermissionTo`), nunca `hasRole`
-- `docs/system_spec/07-testing.md` — matriz de 3 estados; o que `admin`/`utilizador` representam nos testes (configs de permissão, não actores)
+- `docs/system_spec/07-testing/02-autorizacao.md` — matriz de 3 estados; o que `admin`/`utilizador` representam nos testes (configs de permissão, não actores)
 
 Não rascunhar regras de autorização nem matriz de testes sem ter lido estes dois ficheiros.
 
@@ -108,7 +108,7 @@ Não rascunhar regras de autorização nem matriz de testes sem ter lido estes d
 
 **Se Testes seleccionados — perguntar:**
 > "Há endpoints que requerem autenticação?"
-> "Matriz de 3 estados por endpoint/Action protegido (obrigatória — ver `07-testing.md`):
+> "Matriz de 3 estados por endpoint/Action protegido (obrigatória — ver `07-testing/02-autorizacao.md`):
 > — Sem autenticação (guest): 401 HTTP / `AuthorizationException` na Action
 > — Autenticado COM a permissão: 2xx (happy path)
 > — Autenticado SEM a permissão: 403 HTTP / `AuthorizationException` na Action
@@ -208,7 +208,7 @@ schema e não leva o atributo.
 - [ ] CA-06: Events são disparados dentro das Actions (nunca no Controller)
 - [ ] CA-07: Jobs têm `$tries` e `$timeout` declarados (se assíncronos)
 - [ ] CA-08: Observers injectam dependências via construtor (nunca `app()`)
-- [ ] CA-09: Testes cobrem a matriz de 3 estados por endpoint/Action protegido (guest → 401 / com-permissão → 2xx / sem-permissão → 403) + 404 — nas duas camadas (HTTP e Action), ver `07-testing.md`
+- [ ] CA-09: Testes cobrem a matriz de 3 estados por endpoint/Action protegido (guest → 401 / com-permissão → 2xx / sem-permissão → 403) + 404 — nas duas camadas (HTTP e Action), ver `07-testing/02-autorizacao.md`
 - [ ] CA-10: Testes cobrem dispatch de Jobs (`assertDispatched`) e execução isolada
 - [ ] CA-11: Testes cobrem Observer para cada evento Eloquent configurado
 - [ ] CA-12: 100% code coverage e 100% type coverage (`composer test`)

@@ -30,7 +30,7 @@ excede os 128M por omissão), mais `upload_max_filesize=50M`/`post_max_size=52M`
 
 `scheduler` não corre migrations (`RUN_MIGRATIONS` ausente — só o `app` prepara a BD) e
 depende de `mysql`/`redis`/`clamav` saudáveis, tal como `queue`. Herda a mesma ressalva de
-`config:cache` congelar `local.activa`/`cloud.activa` (`06-config.md`) — sem
+`config:cache` congelar `local.activa`/`cloud.activa` (`06-config/03-extracao.md`) — sem
 `config:cache` automático no entrypoint, alterar `LLM_*` exige reiniciar o container ou
 `config:clear` manual.
 
@@ -48,7 +48,7 @@ revisitar esta secção.
 
 ### Rede: LLM externo ao container
 
-As camadas LLM (`LLM_LOCAL_*`/`LLM_CLOUD_*`, ver `06-config.md`) apontam para
+As camadas LLM (`LLM_LOCAL_*`/`LLM_CLOUD_*`, ver `06-config/01-env.md`) apontam para
 serviços **fora** do container `app`/`queue` (Ollama local, provider cloud).
 As 5 env vars são injectadas no `x-app-env` do `compose.yaml` (vazias por
 omissão — fail-safe, camada inactiva). Alcançar um LLM local a correr no host

@@ -79,7 +79,7 @@ por `ExecutarScanExtracaoCommand` (`extracao:run-scan`, `04-infra/queue-jobs.md`
 `Documento` `Pendente` (scope `wherePendente()`) e delega em `ProcessarAnaliseMalwareDocumentoAction` (transação
 aninhada via `SAVEPOINT`).
 Evita que dois workers concorrentes reivindiquem o mesmo documento — ver `04-infra/transactions.md`
-para o padrão completo e `07-testing.md` para o teste de concorrência real (duas conexões MySQL).
+para o padrão completo e `07-testing/03-paralelismo-concorrencia.md` para o teste de concorrência real (duas conexões MySQL).
 
 `ProcessarAnaliseMalwareDocumentoAction` (`app/Features/Documento/Processamento/`) — admite primeiro o `Documento` a
 `AnaliseMalware` (`Pendente → AnaliseMalware`, via `MarcarAnaliseMalwareDocumentoAction`), depois corre
@@ -126,7 +126,7 @@ lease com TTL (`extracao_reclamada_em`). Dentro de uma `DB::transaction()`: sele
 (`extracao_reclamada_em < now - config('extracao.ttl_lease')`, default 300s — `EXTRACAO_TTL_LEASE`),
 grava `extracao_reclamada_em = now()` (`updateOrCreate` — cria a linha `extracoes_documento` se ainda
 não existir) e devolve o `Documento`; `null` se não houver candidato. Sem `Gate` (sistema). Ver
-`04-infra/transactions.md` para o padrão de concorrência e `07-testing.md` para o teste com 2 conexões
+`04-infra/transactions.md` para o padrão de concorrência e `07-testing/03-paralelismo-concorrencia.md` para o teste com 2 conexões
 MySQL (`ReivindicarDocumentoEmEtapaConcorrenciaTest`).
 
 ---

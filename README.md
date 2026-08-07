@@ -18,8 +18,8 @@
 | [`docs/system_spec/03-models/`](docs/system_spec/03-models) | Eloquent Models (migrations, factories, policies, resources) |
 | [`docs/system_spec/04-infra/`](docs/system_spec/04-infra) | Transações, cache, jobs/queue, APIs externas, autorização |
 | [`docs/system_spec/05-routes/`](docs/system_spec/05-routes) | Rotas por feature |
-| [`docs/system_spec/06-config.md`](docs/system_spec/06-config.md) | Configuração e variáveis de ambiente |
-| [`docs/system_spec/07-testing.md`](docs/system_spec/07-testing.md) | Padrão dual de testes (Unit + Feature) + ArchTest |
+| [`docs/system_spec/06-config/`](docs/system_spec/06-config) | Configuração e variáveis de ambiente |
+| [`docs/system_spec/07-testing/`](docs/system_spec/07-testing) | Padrão dual de testes (Unit + Feature) + ArchTest |
 | [`docs/system_spec/04-infra/ambiente-docker.md`](docs/system_spec/04-infra/ambiente-docker.md) | Docker (dev/paridade) e CI/CD (GitHub Actions — jobs, gates de qualidade) |
 | [`openapi.yaml`](openapi.yaml) | Contrato REST completo — importável no [Swagger Editor](https://editor.swagger.io) |
 | [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | Workflow de desenvolvimento assistido por IA (Commands → Skills → Agents), grafo de sequência das fases e checkpoints humanos |
@@ -125,7 +125,7 @@ composer test          # pipeline completa (lint + arquitectura + tipos + cobert
 composer test:types    # Larastan nível 9 — zero erros
 composer test:coverage # Pest — cobertura 100%
 composer test:openapi  # openapi.yaml alinhado com o código (dedoc/scramble) — falha se divergir
-composer test:e2e      # Suite E2E opt-in do pipeline (Tesseract + Ollama reais; ver docs/system_spec/07-testing.md)
+composer test:e2e      # Suite E2E opt-in do pipeline (Tesseract + Ollama reais; ver docs/system_spec/07-testing/05-e2e.md)
 ```
 
 ## API — estado actual

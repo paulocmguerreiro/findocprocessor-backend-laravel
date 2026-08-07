@@ -133,7 +133,7 @@ falha observado — uma excepção que existe e não está declarada no contrato
 
 ## Testes (excepção documentada ao padrão dual)
 
-Ver `07-testing.md` — as classes deste ficheiro são infra partilhada, não Actions de uma feature
+Ver `07-testing/01-padrao-dual.md` — as classes deste ficheiro são infra partilhada, não Actions de uma feature
 slice, pelo que o padrão dual (`tests/Unit/Features/` + `tests/Feature/Features/` por Action) não
 se aplica tal qual.
 
@@ -141,5 +141,5 @@ se aplica tal qual.
 
 ## Config (`config/scramble.php`)
 
-Publicado do pacote, sem alterações estruturais — ver `06-config.md` para as chaves relevantes
+Publicado do pacote, sem alterações estruturais — ver `06-config/05-scramble.md` para as chaves relevantes
 (`api_path`, `info`, `ui`).

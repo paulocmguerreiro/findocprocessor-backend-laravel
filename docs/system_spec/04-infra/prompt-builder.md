@@ -86,7 +86,7 @@ Passo 1 — Classificação. Em "tipo_documento" devolve EXACTAMENTE o nome de u
 
 ## Desvio ao padrão dual de testes
 
-Primeiro mecanismo do projecto sem par HTTP — `PromptBuilder` não tem Controller, FormRequest, rota nem Resource associados (ver `07-testing.md`). Testado apenas em `tests/Unit/Infrastructure/AI/PromptBuilderTest.php`.
+Primeiro mecanismo do projecto sem par HTTP — `PromptBuilder` não tem Controller, FormRequest, rota nem Resource associados (ver `07-testing/01-padrao-dual.md`). Testado apenas em `tests/Unit/Infrastructure/AI/PromptBuilderTest.php`.
 
 ## Regra Arch
 

@@ -16,7 +16,7 @@ Construção do system prompt implementada (`PromptBuilder`, ver `04-infra/promp
 
 ## Prism — camadas LLM opcionais
 
-Os LLM correm **externos à app** (Ollama local, provider cloud), nunca embebidos no processo PHP. Duas camadas, cada uma **opcional/desligável**, aferida pela **presença das suas env vars** (sem flags dedicados) — config incompleta ⇒ camada inactiva (fail-safe). Ver `06-config.md` para o detalhe de `config/extracao.php`.
+Os LLM correm **externos à app** (Ollama local, provider cloud), nunca embebidos no processo PHP. Duas camadas, cada uma **opcional/desligável**, aferida pela **presença das suas env vars** (sem flags dedicados) — config incompleta ⇒ camada inactiva (fail-safe). Ver `06-config/03-extracao.md` para o detalhe de `config/extracao.php`.
 
 | Camada | Provider Prism (configurável) | Env vars | Defaults |
 |---|---|---|---|
