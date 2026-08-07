@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Features\CategoriaDocumento\Actualizar;
 
 use App\Shared\Enums\TipoMovimento;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
+#[SchemaName('PedidoAtualizarCategoria')]
 class ActualizarCategoriaRequest extends FormRequest
 {
     public function authorize(): bool

@@ -6,11 +6,13 @@ namespace App\Features\TipoDocumento\Criar;
 
 use App\Models\TipoDocumento;
 use App\Shared\Enums\PosicaoEmpresaMae;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
+#[SchemaName('PedidoCriarTipoDocumento')]
 class CriarTipoDocumentoRequest extends FormRequest
 {
     public function authorize(): bool

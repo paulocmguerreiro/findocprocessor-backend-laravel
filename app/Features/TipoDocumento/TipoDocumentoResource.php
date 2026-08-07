@@ -6,10 +6,12 @@ namespace App\Features\TipoDocumento;
 
 use App\Features\CategoriaDocumento\CategoriaDocumentoResource;
 use App\Models\TipoDocumento;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** @mixin TipoDocumento */
+#[SchemaName('TipoDocumento')]
 final class TipoDocumentoResource extends JsonResource
 {
     /**

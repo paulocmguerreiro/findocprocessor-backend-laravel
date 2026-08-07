@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Features\Role\Criar;
 
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
+#[SchemaName('PedidoCriarRole')]
 final class CriarRoleRequest extends FormRequest
 {
     public function authorize(): bool

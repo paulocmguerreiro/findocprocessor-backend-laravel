@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Features\CategoriaDocumento;
 
 use App\Models\CategoriaDocumento;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** @mixin CategoriaDocumento */
+#[SchemaName('CategoriaDocumento')]
 final class CategoriaDocumentoResource extends JsonResource
 {
     /**

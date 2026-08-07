@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Features\TipoDocumento\Actualizar;
 
 use App\Shared\Enums\PosicaoEmpresaMae;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
+#[SchemaName('PedidoAtualizarTipoDocumento')]
 class ActualizarTipoDocumentoRequest extends FormRequest
 {
     public function authorize(): bool

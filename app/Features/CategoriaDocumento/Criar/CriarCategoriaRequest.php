@@ -6,10 +6,12 @@ namespace App\Features\CategoriaDocumento\Criar;
 
 use App\Models\CategoriaDocumento;
 use App\Shared\Enums\TipoMovimento;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
+#[SchemaName('PedidoCriarCategoria')]
 class CriarCategoriaRequest extends FormRequest
 {
     public function authorize(): bool

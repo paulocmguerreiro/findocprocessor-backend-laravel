@@ -7,11 +7,13 @@ namespace App\Features\Documento;
 use App\Features\CategoriaDocumento\CategoriaDocumentoResource;
 use App\Features\Entidade\EntidadeResource;
 use App\Models\Documento;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** @mixin Documento */
+#[SchemaName('Documento')]
 final class DocumentoResource extends JsonResource
 {
     /**

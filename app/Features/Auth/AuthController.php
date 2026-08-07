@@ -25,7 +25,7 @@ final class AuthController extends Controller
     {
         $token = $accao->handle(LoginDto::fromRequest($pedido));
 
-        return ApiResponse::devolverSucesso(['token' => $token]);
+        return ApiResponse::devolverSucesso(new TokenResource($token));
     }
 
     /**
@@ -45,14 +45,14 @@ final class AuthController extends Controller
      */
     public function criarToken(CriarTokenRequest $pedido, CriarTokenAction $accao): JsonResponse
     {
-        /** @var array{nome_token: string} $dados */
-        $dados = $pedido->validated();
+        /** @var array{nome_token: string} $dadosValidados */
+        $dadosValidados = $pedido->validated();
 
         /** @var User $utilizador */
         $utilizador = $pedido->user();
 
-        $token = $accao->handle($utilizador, $dados['nome_token']);
+        $token = $accao->handle($utilizador, $dadosValidados['nome_token']);
 
-        return ApiResponse::devolverSucesso(['token' => $token]);
+        return ApiResponse::devolverSucesso(new TokenResource($token));
     }
 }
