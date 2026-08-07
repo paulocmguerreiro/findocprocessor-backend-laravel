@@ -272,6 +272,18 @@ function schemasDoCorpo(array $corpo): array
 }
 
 /**
+ * Propriedade de um schema nomeado do contrato (`components.schemas.<nome>.properties.<campo>`).
+ *
+ * @return array<array-key, mixed>
+ */
+function propriedadeDoSchema(string $nomeSchema, string $campo): array
+{
+    $propriedades = normalizarNoDoContrato(schemasDoContrato()[$nomeSchema]['properties'] ?? null);
+
+    return normalizarNoDoContrato($propriedades[$campo] ?? null);
+}
+
+/**
  * Nomes de schema referenciados por um schema de corpo, direto ou via `anyOf`.
  *
  * O 422 dos endpoints com erro de domínio acumula validação e domínio num `anyOf`;

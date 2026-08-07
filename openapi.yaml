@@ -2763,7 +2763,7 @@ components:
         permissoes:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/Permissao'
           minItems: 1
       required:
         - permissoes
@@ -2936,7 +2936,7 @@ components:
         permissoes:
           type: array
           items:
-            type: string
+            $ref: '#/components/schemas/Permissao'
           minItems: 1
       required:
         - nome
@@ -3025,6 +3025,39 @@ components:
       required:
         - ficheiro
       title: PedidoUploadDocumento
+    Permissao:
+      type: string
+      description: |
+        Catálogo de permissões do sistema. É a fonte única: uma permissão que não exista aqui não existe no sistema, porque são as policies — em código — que verificam slugs concretos. Uma permissão que nenhuma policy verifica não faz nada.  As permissões semeadas na base de dados e os cases deste enum têm de coincidir exatamente, nos dois sentidos (ver `tests/Feature/Autorizacao/CatalogoPermissoesTest.php`).  Não existe enum equivalente para os papéis: são criados em runtime com nome livre (`POST /roles`), logo o conjunto é aberto e não é um catálogo.
+      enum:
+        - categorias-documento.ver
+        - categorias-documento.criar
+        - categorias-documento.atualizar
+        - categorias-documento.eliminar
+        - documentos.ver
+        - documentos.criar
+        - documentos.atualizar
+        - documentos.eliminar
+        - entidades.ver
+        - entidades.criar
+        - entidades.atualizar
+        - entidades.eliminar
+        - entidades.agrupar
+        - roles.ver
+        - roles.criar
+        - roles.atualizar
+        - roles.eliminar
+        - tipos-documento.ver
+        - tipos-documento.criar
+        - tipos-documento.atualizar
+        - tipos-documento.eliminar
+        - utilizadores.ver
+        - utilizadores.criar
+        - utilizadores.atualizar
+        - utilizadores.eliminar
+        - utilizadores.anonimizar
+        - utilizadores.atribuir-role
+      title: Permissao
     PosicaoEmpresaMae:
       type: string
       enum:
@@ -3047,7 +3080,8 @@ components:
           type: string
         permissoes:
           type: array
-          items: null
+          items:
+            $ref: '#/components/schemas/Permissao'
       required:
         - id
         - nome
