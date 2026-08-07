@@ -154,3 +154,39 @@ Mapeada para `422` no exception handler (`bootstrap/app.php`) via o closure `ren
 
 **Nota:** A mensagem inclui os valores dos estados para facilitar o diagnóstico de clientes da API.
 Não expõe stack traces.
+
+---
+
+## Envelopes de erro no contrato OpenAPI
+
+O corpo dos erros (`{status, detail[, errors]}`) nasce dos closures acima e não corresponde a
+nenhuma classe PHP, pelo que não é inferível pelo gerador do contrato (`04-infra/contrato-openapi.md`).
+`App\Shared\OpenApi\CatalogoEnvelopesErro` é a fonte única dos **8 envelopes** que saem em
+`components.schemas` do `openapi.yaml` — o prefixo `Error` é o que faz o gerador de tipos do
+frontend construir a união `ApiError`.
+
+| Schema | HTTP | `detail` | `errors`? |
+|---|---|---|---|
+| `ErrorNaoAutenticado` | 401 | "Não autenticado." | não |
+| `ErrorSemPermissao` | 403 | "Sem permissão para aceder a este recurso." | não |
+| `ErrorNaoEncontrado` | 404 | "Recurso não encontrado." | não |
+| `ErrorValidacao` | 422 | "Os dados fornecidos são inválidos." | sim, por campo |
+| `ErrorDemasiadosPedidos` | 429 | "Demasiados pedidos. Tente novamente mais tarde." | não |
+| `ErrorTransicaoInvalida` | 422 | "Transição de estado inválida: de \<De\> para \<Para\>." | não |
+| `ErrorDocumentoDuplicado` | 422 | "Já existe um documento com o mesmo conteúdo (…)." | não |
+| `ErrorAgrupamentoInvalido` | 422 | "A entidade principal e a secundária têm de ser distintas." | não |
+
+Os 3 últimos são as `DomainException` do projecto (`TransicaoInvalidaException`,
+`DocumentoDuplicadoException`, `AgrupamentoInvalidoException`) — o handler de `DomainException` em
+`bootstrap/app.php` devolve `{status, detail}` **sem** `errors`; declarar `ErrorValidacao` nestes
+endpoints (como o contrato à mão fazia) prometia ao cliente um campo que nunca chega.
+
+**Declaração por endpoint:** `#[RespostaErroDominio(<Excecao>::class)]` no método do Controller —
+não automático, porque a análise estática do gerador não segue uma excepção lançada dentro de uma
+Action até ao Controller que a invoca. Toda a subclasse de `DomainException` tem de aparecer em
+pelo menos uma declaração, verificado por `tests/Feature/OpenApi/ExcecoesDeclaradasTest.php`
+(requisito 6 de `02-shared/contratos-por-camada.md`). O 429 é automático — qualquer rota com
+middleware `throttle:*` ganha `ErrorDemasiadosPedidos` sem anotação.
+
+Mecanismo completo (`CatalogoEnvelopesErro`, `RespostaErroDominio`, `TransformadorRespostasErro`):
+`04-infra/contrato-openapi.md`.

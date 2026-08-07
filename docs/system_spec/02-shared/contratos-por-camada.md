@@ -53,6 +53,43 @@ As features são construídas em três camadas implementadas em issues separadas
 
 ---
 
+## Contrato OpenAPI — 6 requisitos
+
+O `openapi.yaml` da raiz é **gerado a partir do código** (`php artisan openapi:gerar`) e nunca
+escrito ou editado à mão. `composer test:openapi` corre na pipeline e falha quando o ficheiro
+em disco diverge do que o código produz — uma alteração de contrato sem regeneração parte o CI.
+
+Toda a feature que exponha endpoints cumpre os 6 requisitos abaixo. Nenhum é conselho: cada um
+tem guarda automática, e a coluna diz qual.
+
+| # | Requisito | Guarda automática |
+| --- | --- | --- |
+| 1 | `#[SchemaName]` em Resources e em FormRequests expostos no contrato | `tests/ArchTest.php` (Resources) + invariante "nenhum nome de schema herdado do basename" (FormRequests) |
+| 2 | `<Acao><Feature>Request` no código, `Pedido<Acao><Feature>` no contrato | `tests/ArchTest.php` (sufixo) + invariante "prefixa com Pedido todo o schema de corpo de pedido" |
+| 3 | Toda a operação tem descrição, em AO90, escrita como docblock no método do Controller | invariante "não deixa nenhuma operação sem descrição" |
+| 4 | `Rule::enum(X::class)` em vez de `Rule::in(array_column(X::cases(), 'value'))` | `tests/ArchTest.php` |
+| 5 | Nomes de schema em `^[A-Za-z][A-Za-z0-9]*$` | invariante "nomeia todos os schemas em ^[A-Za-z]…" |
+| 6 | Toda a subclasse de `DomainException` declarada em pelo menos um Controller, via `#[RespostaErroDominio]` | `tests/Feature/OpenApi/ExcecoesDeclaradasTest.php`, por reflexão |
+
+As invariantes do documento vivem em `tests/Feature/OpenApi/ContratoInvariantesTest.php` e correm
+sobre o documento gerado em memória, não sobre o ficheiro commitado.
+
+**Porquê cada um:**
+
+- **1 e 2** separam o nome interno do nome público. Sem `#[SchemaName]`, o schema herda o
+  `class_basename()` e o contrato promete `CategoriaDocumentoResource` em vez de `CategoriaDocumento`
+  — nome de implementação a vazar para o cliente.
+- **4** é o que faz um enum sair **nomeado** no contrato em vez de repetido inline em cada uso;
+  é a condição para o gerador de tipos do cliente produzir constantes com exaustividade verificada.
+- **5** é a única defesa contra colisão de basename entre schemas, cuja falha é silenciosa.
+- **6** garante que uma exceção de domínio nova não fica por declarar. A verificação é deliberadamente
+  fraca — presença em *algum* Controller, não rastreio do `@throws` até à Action — porque a estrita
+  seria frágil ao ponto de acabar desligada.
+
+> Detalhe dos nomes (`#[SchemaName]`, `Pedido<Acao><Feature>`): `02-shared/convencoes-nomenclatura.md`.
+
+---
+
 ## Transversal a todas as camadas
 
 - `declare(strict_types=1)` em todos os ficheiros.

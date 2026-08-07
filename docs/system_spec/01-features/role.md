@@ -39,25 +39,49 @@ HTTP Request → FormRequest (autoriza + valida) → Controller (constrói DTO o
 
 ## DTOs
 
-Ambos `final readonly` com `fromRequest()`. `permissoes` é `array<int, string>`.
+Ambos `final readonly` com `fromRequest()`. `permissoes` é `array<int, string>` — os slugs vêm do
+pedido como strings (validados por `Rule::enum(Permissao::class)`); a conversão para
+`App\Shared\Enums\Permissao` acontece na Action, não no DTO.
 
 | DTO | Namespace | Campos (tipo) | Invariantes (construtor) |
 |---|---|---|---|
 | `CriarRoleDto` | `Role\Criar` | `nome:string`, `permissoes:array<int,string>` | `nome` não-vazio (`\InvalidArgumentException`) |
 | `ActualizarRoleDto` | `Role\Actualizar` | `nome:?string`, `permissoes:array<int,string>` | `nome` opcional — se `null`, o nome não é alterado (update parcial) |
 
+`CriarRoleAction`/`ActualizarRoleAction` chamam
+`$role->syncPermissions(array_map(Permissao::from(...), $dados->permissoes))` — `from()`, nunca
+`tryFrom()` (RN-02): um slug fora do catálogo é um defeito e tem de falhar alto.
+
+---
+
+## FormRequests — validação de `permissoes` e nomes de schema
+
+`CriarRoleRequest`/`ActualizarRoleRequest`: `permissoes.*` valida com
+`[Rule::enum(Permissao::class), Rule::exists(Permission::class, 'name')]` — **os dois acumulados**,
+não um a substituir o outro. O `enum` valida contra o catálogo fechado; o `exists` continua a apanhar
+uma BD de desenvolvimento por migrar (slugs `*.actualizar` pré-AO90 ainda em BD). A chave de mensagem
+PT correspondente ao `enum` é `permissoes.*.enum`.
+
+`#[SchemaName]` no contrato: `CriarRoleRequest` → `PedidoCriarRole`, `ActualizarRoleRequest` →
+`PedidoAtualizarRole` (`ListarRolesRequest` não gera schema — só parâmetros de query).
+
 ---
 
 ## Resource
 
-`RoleResource` (`App\Features\Role\`) — serializa `id`, `nome`, `permissoes` (ordenadas alfabeticamente).
+`RoleResource` (`App\Features\Role\`) — serializa `id`, `nome`, `permissoes` (ordenadas
+alfabeticamente). `#[SchemaName('Role')]` no contrato.
 
 ```php
-/** @return array{id: int|string, nome: string, permissoes: array<int, mixed>} */
+/** @return array{id: int|string, nome: string, permissoes: array<int, Permissao>} */
 public function toArray(Request $request): array
 ```
 
-> Nota: `id` é `int|string` (tipo inferido do modelo Spatie); `permissoes` é `array<int, mixed>` (resultado de `pluck()->sort()->values()->all()`).
+`permissoes` devolve `Permissao::from($permissao->name)` por elemento — cases do enum, não
+`->value` — para o contrato referenciar o enum nomeado (`$ref`) em vez de `string`. `id` mantém-se
+`int|string` (tipo inferido do modelo Spatie); `nome` mantém-se `string` — os roles são criados em
+runtime com nome livre, logo o conjunto é aberto e prometer um enum ali seria mentir ao cliente
+(`02-shared/enums.md`, secção `Permissao`).
 
 ---
 

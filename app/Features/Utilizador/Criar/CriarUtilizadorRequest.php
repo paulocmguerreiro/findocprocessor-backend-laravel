@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Features\Utilizador\Criar;
 
 use App\Models\User;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
 
+#[SchemaName('PedidoCriarUtilizador')]
 class CriarUtilizadorRequest extends FormRequest
 {
     public function authorize(): bool

@@ -45,15 +45,24 @@ Autenticação via Laravel Sanctum — API tokens Bearer. Base obrigatória para
 
 ---
 
+## Resource
+
+`TokenResource` (`App\Features\Auth\`, `#[SchemaName('Token')]`) — serializa o `string $token` como
+`{ token: string }`. Existe como classe, e não como array literal `['token' => $token]` no
+Controller, para o contrato nomear o schema — um array anónimo fica inline e sem tipo do lado do
+cliente (schema `Token` no contrato, envelope `{ data: { token: string } }` na resposta).
+
+---
+
 ## Controller
 
 `AuthController` — 3 métodos, sem lógica, delega para Actions, responde via `ApiResponse`.
 
 | Método | Rota | Resposta |
 |---|---|---|
-| `login` | `POST /auth/login` | `ApiResponse::devolverSucesso(['token' => $token])` → 200 |
+| `login` | `POST /auth/login` | `ApiResponse::devolverSucesso(new TokenResource($token))` → 200 |
 | `logout` | `POST /auth/logout` | `ApiResponse::devolverVazio()` → 204 |
-| `criarToken` | `POST /auth/tokens` | `ApiResponse::devolverSucesso(['token' => $token])` → 200 |
+| `criarToken` | `POST /auth/tokens` | `ApiResponse::devolverSucesso(new TokenResource($token))` → 200 |
 
 ---
 

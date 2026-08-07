@@ -19,16 +19,20 @@ use Illuminate\Http\Request;
 final class AuthController extends Controller
 {
     /**
+     * Autentica um utilizador e emite um token de acesso.
+     *
      * @throws \Throwable
      */
     public function login(LoginRequest $pedido, LoginAction $accao): JsonResponse
     {
         $token = $accao->handle(LoginDto::fromRequest($pedido));
 
-        return ApiResponse::devolverSucesso(['token' => $token]);
+        return ApiResponse::devolverSucesso(new TokenResource($token));
     }
 
     /**
+     * Revoga o token de acesso em uso.
+     *
      * @throws \Throwable
      */
     public function logout(Request $pedido, LogoutAction $accao): JsonResponse
@@ -41,18 +45,20 @@ final class AuthController extends Controller
     }
 
     /**
+     * Emite um token de acesso adicional com o nome indicado.
+     *
      * @throws \Throwable
      */
     public function criarToken(CriarTokenRequest $pedido, CriarTokenAction $accao): JsonResponse
     {
-        /** @var array{nome_token: string} $dados */
-        $dados = $pedido->validated();
+        /** @var array{nome_token: string} $dadosValidados */
+        $dadosValidados = $pedido->validated();
 
         /** @var User $utilizador */
         $utilizador = $pedido->user();
 
-        $token = $accao->handle($utilizador, $dados['nome_token']);
+        $token = $accao->handle($utilizador, $dadosValidados['nome_token']);
 
-        return ApiResponse::devolverSucesso(['token' => $token]);
+        return ApiResponse::devolverSucesso(new TokenResource($token));
     }
 }

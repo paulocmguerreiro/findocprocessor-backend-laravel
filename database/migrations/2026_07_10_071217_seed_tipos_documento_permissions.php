@@ -16,7 +16,7 @@ return new class extends Migration
         $novasPermissions = [
             'tipos-documento.ver',
             'tipos-documento.criar',
-            'tipos-documento.actualizar',
+            'tipos-documento.atualizar',
             'tipos-documento.eliminar',
         ];
 
@@ -35,7 +35,7 @@ return new class extends Migration
         Permission::whereIn('name', [
             'tipos-documento.ver',
             'tipos-documento.criar',
-            'tipos-documento.actualizar',
+            'tipos-documento.atualizar',
             'tipos-documento.eliminar',
         ])->delete();
     }

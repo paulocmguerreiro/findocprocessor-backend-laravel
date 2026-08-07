@@ -25,7 +25,10 @@ use App\Infrastructure\AI\ClienteIAInterface;
 use App\Infrastructure\AI\VeredictoExtracaoIA;
 use App\Infrastructure\Malware\AnalisadorMalwareInterface;
 use App\Infrastructure\Malware\EstadoAnaliseMalware;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 arch()->preset()->laravel()->ignoring(['App\Shared\Enums', 'App\Shared\Cache', 'App\Features', 'App\Shared\Exceptions', 'App\Infrastructure\Malware', 'App\Infrastructure\Extracao', 'App\Infrastructure\AI']);
 arch()->preset()->security();
@@ -110,3 +113,98 @@ arch('classes abstractas têm sufixo Abstract')
     ->abstractClasses()
     ->toHaveSuffix('Abstract')
     ->ignoring([Controller::class, EtapaExtracaoCommand::class]);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Guardas de contrato — requisitos 1, 2 e 4 (ver 02-shared/contratos-por-camada.md).
+//
+// Os requisitos 3 e 5, e o lado-do-contrato do requisito 2 (`Pedido<Acao><Feature>`),
+// não são propriedades das classes mas do documento gerado, pelo que vivem em
+// `tests/Feature/OpenApi/ContratoInvariantesTest.php`.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Ficheiros PHP sob `app/`. O `app_path()` não está disponível aqui: `ArchTest.php`
+ * vive na raiz de `tests/` e não é estendido pelo `TestCase`, logo não há aplicação
+ * arrancada — só o autoloader do Composer.
+ *
+ * @return list<string>
+ */
+function ficheirosPhpDaApp(string $subpasta = ''): array
+{
+    $raiz = dirname(__DIR__).'/app'.($subpasta === '' ? '' : '/'.$subpasta);
+    $caminhos = [];
+
+    /** @var SplFileInfo $ficheiro */
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($raiz)) as $ficheiro) {
+        if ($ficheiro->getExtension() === 'php') {
+            $caminhos[] = $ficheiro->getPathname();
+        }
+    }
+
+    sort($caminhos);
+
+    return $caminhos;
+}
+
+/**
+ * Classes concretas de `app/Features` que estendem uma dada base.
+ *
+ * O `arch()` seleciona por namespace ou por sufixo, não por hierarquia — e é a
+ * hierarquia que define o que é um Resource ou um FormRequest.
+ *
+ * @param  class-string  $base
+ * @return list<class-string>
+ */
+function classesDeFeatureQueEstendem(string $base): array
+{
+    $prefixo = dirname(__DIR__).'/app/Features/';
+    $encontradas = [];
+
+    foreach (ficheirosPhpDaApp('Features') as $caminho) {
+        $classe = 'App\\Features\\'.str_replace(
+            ['/', '.php'],
+            ['\\', ''],
+            mb_substr($caminho, mb_strlen($prefixo)),
+        );
+
+        if (class_exists($classe) && is_subclass_of($classe, $base)) {
+            $encontradas[] = $classe;
+        }
+    }
+
+    return $encontradas;
+}
+
+// Requisito 1 — os Resources são sempre expostos (são o corpo das respostas), pelo que
+// a exigência é incondicional. Sem `#[SchemaName]` o schema herda o `class_basename()`
+// e o contrato passa a prometer `CategoriaDocumentoResource` em vez de `CategoriaDocumento`.
+it('todo o Resource declara #[SchemaName]', function (): void {
+    $semAtributo = array_values(array_filter(
+        classesDeFeatureQueEstendem(JsonResource::class),
+        fn (string $classe): bool => new ReflectionClass($classe)->getAttributes(SchemaName::class) === [],
+    ));
+
+    expect($semAtributo)->toBeEmpty();
+});
+
+// Requisito 2, lado do código. O lado do contrato (`Pedido<Acao><Feature>`) é verificado
+// sobre o documento gerado, onde o nome público de facto aparece.
+it('todo o FormRequest tem sufixo Request', function (): void {
+    $malNomeados = array_values(array_filter(
+        classesDeFeatureQueEstendem(FormRequest::class),
+        fn (string $classe): bool => ! str_ends_with($classe, 'Request'),
+    ));
+
+    expect($malNomeados)->toBeEmpty();
+});
+
+// Requisito 4 — `Rule::in(array_column(X::cases(), 'value'))` produz um enum inline,
+// repetido em cada uso e sem nome; `Rule::enum(X::class)` produz um schema nomeado.
+it('não usa Rule::in(array_column(...)) em lado nenhum de app/', function (): void {
+    $ocorrencias = array_values(array_filter(
+        ficheirosPhpDaApp(),
+        fn (string $caminho): bool => preg_match('/Rule::in\(\s*array_column\(/', (string) file_get_contents($caminho)) === 1,
+    ));
+
+    expect($ocorrencias)->toBeEmpty();
+});

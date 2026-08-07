@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Features\Entidade;
 
 use App\Models\Entidade;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** @mixin Entidade */
+#[SchemaName('Entidade')]
 final class EntidadeResource extends JsonResource
 {
     /**

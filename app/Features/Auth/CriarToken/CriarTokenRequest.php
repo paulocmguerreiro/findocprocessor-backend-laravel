@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Features\Auth\CriarToken;
 
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 
+#[SchemaName('PedidoCriarToken')]
 final class CriarTokenRequest extends FormRequest
 {
     public function authorize(): bool

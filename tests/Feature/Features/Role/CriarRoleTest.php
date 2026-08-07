@@ -56,6 +56,23 @@ describe('autenticado como admin', function (): void {
             ->assertJsonValidationErrors(['permissoes.0']);
     });
 
+    /**
+     * RN-03: o `Rule::enum` fecha o catálogo e é o que nomeia o enum no contrato; o
+     * `Rule::exists` apanha uma base de dados por migrar. Uma permissão fora do
+     * catálogo é rejeitada com a mensagem PT, não com o texto por omissão do Laravel.
+     */
+    it('rejeita uma permissão fora do catálogo com a mensagem em português', function (): void {
+        // A chave de erro é `permissoes.0` e contém um ponto — a notação de `assertJsonPath`
+        // não a alcança, pelo que se lê o corpo descodificado.
+        $resposta = $this->postJson('/api/roles', [
+            'nome' => 'editor',
+            'permissoes' => ['inventada.ver'],
+        ])->assertUnprocessable();
+
+        expect($resposta->json('errors'))
+            ->toBe(['permissoes.0' => ['Uma ou mais permissões indicadas não existem.']]);
+    });
+
     it('devolve 422 quando nome está em falta', function (): void {
         $this->postJson('/api/roles', [
             'permissoes' => ['entidades.ver'],

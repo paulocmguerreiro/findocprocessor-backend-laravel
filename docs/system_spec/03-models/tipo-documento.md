@@ -122,7 +122,7 @@ Ver `04-infra/autorizacao.md` — permissions `tipos-documento.{ver,criar,actual
 
 **Ficheiro:** `app/Features/TipoDocumento/TipoDocumentoResource.php`
 
-Serializa: `id`, `nome`, `descricao`, `categoria` (`CategoriaDocumentoResource::make($this->whenLoaded('categoria'))`), `tipo_movimento` (`$this->categoria?->tipo_movimento?->value` — **derivado, nunca coluna própria**, RN-03), `posicao_empresa_mae` (`->value`), os 4 `espera_*` (bool directo), `criado_em`/`actualizado_em` (`toIso8601String()`).
+Serializa: `id`, `nome`, `descricao`, `categoria` (`CategoriaDocumentoResource::make($this->whenLoaded('categoria'))`), `tipo_movimento` (`$this->categoria?->tipo_movimento` — case do enum, **derivado, nunca coluna própria**, RN-03), `posicao_empresa_mae` (case do enum, não `->value`), os 4 `espera_*` (bool directo), `criado_em`/`actualizado_em` (`toIso8601String()`). Devolver o case, não o `->value`, é o que faz o contrato OpenAPI referenciar `TipoMovimento`/`PosicaoEmpresaMae` como enums nomeados; na rede serializa igual.
 
 `categoria` usa `whenLoaded()` (omite o campo se a relação não foi eager-loaded, evita N+1 silencioso). `tipo_movimento` acede à relação directamente — é um escalar derivado que deve estar sempre presente quando a categoria existe, independentemente de eager-load explícito.
 

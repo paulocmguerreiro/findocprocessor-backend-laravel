@@ -51,7 +51,9 @@ Os DTOs do Documento pertencem à camada de lógica e estão documentados — em
 }
 ```
 
-- `estado` → `->value` (string UPPER_SNAKE) — o progresso de extracção lê-se aqui (máquina unificada)
+- `estado` → devolve o case `EstadoDocumento` (não `->value`) para o contrato OpenAPI referenciar o
+  enum nomeado; na rede serializa igual, string UPPER_SNAKE — o progresso de extracção lê-se aqui
+  (máquina unificada)
 - `id_responsavel` → `int|null` (id do utilizador autor; não expõe nome/email — só o id)
 - `valor` → conversão explícita `(float)` (cast `decimal:2` devolve `string`)
 - Relações via `whenLoaded()` + `EntidadeResource` / `CategoriaDocumentoResource`

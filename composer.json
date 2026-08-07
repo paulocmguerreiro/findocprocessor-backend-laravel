@@ -19,6 +19,7 @@
     },
     "require-dev": {
         "andreapollastri/checkpoint": "^1.1.5",
+        "dedoc/scramble": "^0.13.39",
         "fakerphp/faker": "^1.24.1",
         "larastan/larastan": "^3.10",
         "laravel/boost": "^2.4.13",
@@ -74,6 +75,7 @@
         "test:arch": "APP_ENV=testing pest tests/ArchTest.php --no-tia",
         "test:type-coverage": "APP_ENV=testing pest --type-coverage --min=100 --no-tia",
         "test:types": "phpstan analyse --no-progress --memory-limit=512M",
+        "test:openapi": "@php artisan openapi:gerar --verificar",
         "test:coverage": "APP_ENV=testing XDEBUG_MODE=coverage pest --parallel --processes=4 --coverage --min=100 --no-tia",
         "test:preflight": "sh bin/test-preflight.sh",
         "test:e2e": "APP_ENV=testing pest tests/E2E",
@@ -83,6 +85,7 @@
             "@test:arch",
             "@test:type-coverage",
             "@test:types",
+            "@test:openapi",
             "@test:coverage"
         ],
         "post-autoload-dump": [

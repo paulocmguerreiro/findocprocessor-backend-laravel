@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Features\Documento\Criar;
 
 use App\Models\Documento;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
+#[SchemaName('PedidoCriarDocumentoManual')]
 final class CriarDocumentoManualRequest extends FormRequest
 {
     public function authorize(): bool

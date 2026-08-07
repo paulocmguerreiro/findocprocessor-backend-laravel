@@ -28,6 +28,9 @@ use Illuminate\Http\JsonResponse;
 
 final class CategoriaDocumentoController extends Controller
 {
+    /**
+     * Lista as categorias de documento, com paginação por cursor.
+     */
     public function index(ListarCategoriasRequest $pedido, ListarCategoriasAction $accao): JsonResponse
     {
         /** @var array{per_page?: string, sort?: string, direction?: string, estado?: string} $parametrosValidados */
@@ -45,6 +48,9 @@ final class CategoriaDocumentoController extends Controller
         );
     }
 
+    /**
+     * Cria uma categoria de documento.
+     */
     public function store(CriarCategoriaRequest $pedido, CriarCategoriaAction $accao): JsonResponse
     {
         $categoria = $accao->handle(CriarCategoriaDto::fromRequest($pedido));
@@ -52,6 +58,9 @@ final class CategoriaDocumentoController extends Controller
         return ApiResponse::devolverCriado(new CategoriaDocumentoResource($categoria));
     }
 
+    /**
+     * Devolve uma categoria de documento.
+     */
     public function show(VerCategoriaRequest $pedido, CategoriaDocumento $categorias_documento, VerCategoriaAction $accao): JsonResponse
     {
         return ApiResponse::devolverSucesso(
@@ -59,6 +68,9 @@ final class CategoriaDocumentoController extends Controller
         );
     }
 
+    /**
+     * Atualiza uma categoria de documento.
+     */
     public function update(ActualizarCategoriaRequest $pedido, CategoriaDocumento $categorias_documento, ActualizarCategoriaAction $accao): JsonResponse
     {
         $categoria = $accao->handle($categorias_documento, ActualizarCategoriaDto::fromRequest($pedido));
@@ -66,6 +78,9 @@ final class CategoriaDocumentoController extends Controller
         return ApiResponse::devolverSucesso(new CategoriaDocumentoResource($categoria));
     }
 
+    /**
+     * Elimina uma categoria de documento (eliminação reversível).
+     */
     public function destroy(EliminarCategoriaRequest $pedido, CategoriaDocumento $categorias_documento, EliminarCategoriaAction $accao): JsonResponse
     {
         $accao->handle($categorias_documento);
@@ -73,6 +88,9 @@ final class CategoriaDocumentoController extends Controller
         return ApiResponse::devolverVazio();
     }
 
+    /**
+     * Restaura uma categoria de documento eliminada.
+     */
     public function restaurar(RestaurarCategoriaRequest $pedido, CategoriaDocumento $categorias_documento, RestaurarCategoriaAction $accao): JsonResponse
     {
         $categoria = $accao->handle($categorias_documento);

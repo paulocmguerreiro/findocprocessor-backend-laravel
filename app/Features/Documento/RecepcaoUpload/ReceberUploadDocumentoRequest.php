@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Features\Documento\RecepcaoUpload;
 
 use App\Models\Documento;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
+#[SchemaName('PedidoUploadDocumento')]
 final class ReceberUploadDocumentoRequest extends FormRequest
 {
     public function authorize(): bool

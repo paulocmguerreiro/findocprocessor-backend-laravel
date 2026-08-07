@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Features\Entidade\Actualizar;
 
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
+#[SchemaName('PedidoAtualizarEntidade')]
 class ActualizarEntidadeRequest extends FormRequest
 {
     public function authorize(): bool

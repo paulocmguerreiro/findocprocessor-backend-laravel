@@ -134,6 +134,31 @@ enum ResultadoEtapa: string
 - Usado em: `EtapaDocumento::$resultado` (cast Eloquent, `null` numa linha de negócio)
 - `RegistarEtapaExtracaoDto` exige `motivo` não-vazio quando `resultado === Falha`
 
+## `Permissao` — `App\Shared\Enums\Permissao`
+
+PHP 8.5 backed enum (string). Catálogo fechado das 27 permissões do sistema — cases em TitleCase PT,
+values em slugs AO90 (`<recurso>.<accao>`, ex. `categorias-documento.atualizar`).
+
+- É a **fonte única**: uma permissão que não exista aqui não existe no sistema, porque são as
+  Policies — em código — que verificam slugs concretos; uma permissão que nenhuma Policy verifica
+  não faz nada. As permissões semeadas na base de dados e os cases deste enum têm de coincidir
+  exactamente nos dois sentidos (`tests/Feature/Autorizacao/CatalogoPermissoesTest.php`).
+- Usado em: as 6 Policies (`hasPermissionTo(Permissao::X)`), Actions de Role
+  (`syncPermissions(array_map(Permissao::from(...), ...))`), `RoleResource::permissoes`
+  (`Permissao::from()`, nunca `tryFrom()` — uma permissão em BD fora do catálogo é um defeito e tem
+  de falhar alto, não desaparecer da resposta em silêncio).
+- No contrato: `Rule::enum(Permissao::class)` em `CriarRoleRequest`/`ActualizarRoleRequest`
+  **acumulado** a `Rule::exists(Permission::class, 'name')` — o `enum` valida contra o catálogo
+  fechado, o `exists` continua a apanhar uma BD de desenvolvimento por migrar (slugs antigos
+  pré-AO90). Detalhe completo (Policies, migrations de seed, matriz role→permissions):
+  `04-infra/autorizacao.md`.
+
+**Não existe enum equivalente para papéis (`Role`/`Papel`).** Os roles são criados em runtime com
+nome livre (`POST /roles`) — o conjunto é aberto, não é um catálogo fechado, logo não é
+enumerável. `hasRole()` não ocorre em `app/`; a autorização é sempre por `hasPermissionTo()`.
+
+---
+
 Enums feature-specific de `Documento` (`ModoReprocessamento`, `CampoOrdenacaoDocumentos`) estão
 documentados em `01-features/documento.md` ("Enums da feature"), não aqui — este ficheiro cobre
 apenas enums de `app/Shared/Enums/`.

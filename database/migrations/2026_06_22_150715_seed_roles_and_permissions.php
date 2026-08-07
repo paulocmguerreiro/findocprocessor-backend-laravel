@@ -16,11 +16,11 @@ return new class extends Migration
         $todasPermissions = [
             'entidades.ver',
             'entidades.criar',
-            'entidades.actualizar',
+            'entidades.atualizar',
             'entidades.eliminar',
             'categorias-documento.ver',
             'categorias-documento.criar',
-            'categorias-documento.actualizar',
+            'categorias-documento.atualizar',
             'categorias-documento.eliminar',
         ];
 
@@ -41,9 +41,9 @@ return new class extends Migration
 
         Role::whereIn('name', ['admin', 'utilizador'])->delete();
         Permission::whereIn('name', [
-            'entidades.ver', 'entidades.criar', 'entidades.actualizar', 'entidades.eliminar',
+            'entidades.ver', 'entidades.criar', 'entidades.atualizar', 'entidades.eliminar',
             'categorias-documento.ver', 'categorias-documento.criar',
-            'categorias-documento.actualizar', 'categorias-documento.eliminar',
+            'categorias-documento.atualizar', 'categorias-documento.eliminar',
         ])->delete();
     }
 };

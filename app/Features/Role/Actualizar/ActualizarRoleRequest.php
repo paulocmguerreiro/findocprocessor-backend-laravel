@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Features\Role\Actualizar;
 
+use App\Shared\Enums\Permissao;
+use Dedoc\Scramble\Attributes\SchemaName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
+#[SchemaName('PedidoAtualizarRole')]
 final class ActualizarRoleRequest extends FormRequest
 {
     public function authorize(): bool
@@ -28,7 +31,7 @@ final class ActualizarRoleRequest extends FormRequest
         return [
             'nome' => ['sometimes', 'string', 'max:255', Rule::unique('roles', 'name')->ignore($role->id)],
             'permissoes' => ['required', 'array'],
-            'permissoes.*' => ['string', Rule::exists(Permission::class, 'name')],
+            'permissoes.*' => ['string', Rule::enum(Permissao::class), Rule::exists(Permission::class, 'name')],
         ];
     }
 
@@ -41,6 +44,7 @@ final class ActualizarRoleRequest extends FormRequest
             'nome.max' => 'O nome do role não pode ter mais de 255 caracteres.',
             'permissoes.required' => 'A lista de permissões é obrigatória.',
             'permissoes.array' => 'As permissões devem ser uma lista.',
+            'permissoes.*.enum' => 'Uma ou mais permissões indicadas não existem.',
             'permissoes.*.exists' => 'Uma ou mais permissões indicadas não existem.',
         ];
     }

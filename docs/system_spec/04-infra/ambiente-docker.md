@@ -96,6 +96,22 @@ A suite corre **exclusivamente em MySQL** — o mesmo motor de produção, sem m
 > Se o volume `mysql-data` já existir de um arranque anterior com collation diferente,
 > recriar o volume: `docker compose down -v && docker compose up -d`.
 
+### Rebuild não destrutivo após mudar dependências
+
+`vendor/` do container é um **volume anónimo** populado pela imagem — o `vendor/` do host é
+irrelevante e não é montado. Depois de alterar `composer.json`/`composer.lock` ou o `Dockerfile`, o
+`vendor/` do container fica desatualizado e a app entra em crash-loop (`Class ... not found`),
+derrubando o pipeline de processamento (`queue`/`scheduler`).
+
+```bash
+docker compose build app
+docker compose up -d --force-recreate --renew-anon-volumes app queue scheduler
+```
+
+**Nunca `docker compose down -v`** para isto — apaga também `mysql-data` e `clamav-data` (cenário
+diferente do da collation acima, que é sobre a BD, não o `vendor/`). `--renew-anon-volumes` recria
+apenas os volumes anónimos (o `vendor/`), preservando os volumes nomeados.
+
 ### Conflito de recursos: docker-parity vs. containers standalone
 
 O `compose.yaml` (projecto docker-parity) não publica portas para `mysql`/`redis`/`clamav`

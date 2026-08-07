@@ -27,7 +27,7 @@ describe('Campos escalares', function (): void {
         $resultado = new DocumentoResource($documento)->resolve(request());
 
         expect($resultado['id'])->toBe($documento->id)
-            ->and($resultado['estado'])->toBe('PROCESSADO')
+            ->and($resultado['estado'])->toBe(EstadoDocumento::Processado)
             ->and($resultado['valor'])->toBe(250.5)
             ->and($resultado['valor'])->toBeFloat()
             ->and($resultado['data_documento'])->toBe('2026-01-15')

@@ -50,7 +50,7 @@ describe('como admin', function (): void {
 describe('sem permissão', function (): void {
     beforeEach(fn () => $this->actingAs(criarUtilizador()));
 
-    it('lança AuthorizationException quando utilizador não tem roles.actualizar', function (): void {
+    it('lança AuthorizationException quando utilizador não tem roles.atualizar', function (): void {
         $role = Role::query()->create(['name' => 'editor', 'guard_name' => 'web']);
         $dto = new ActualizarRoleDto(nome: null, permissoes: []);
 

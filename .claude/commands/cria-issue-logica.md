@@ -124,6 +124,18 @@ Não rascunhar regras de autorização nem matriz de testes sem ter lido estes d
 
 Antes de finalizar a issue, verificar conformidade com `docs/system_spec/02-shared/contratos-por-camada.md` — secção "Camada de lógica".
 
+Verificar também os requisitos de contrato aplicáveis a esta camada (mesmo ficheiro, secção
+"Contrato OpenAPI — 6 requisitos"):
+
+- **1 e 2** — `#[SchemaName('Pedido<Acao><Feature>')]` nos FormRequests que produzem corpo de
+  pedido; os de listagem, leitura e eliminação têm `rules()` vazio ou só query e não geram schema.
+- **3** — descrição AO90 em docblock de **todos** os métodos novos do Controller.
+- **4** — `Rule::enum(X::class)`, nunca `Rule::in(array_column(...))`; chave de mensagem `.enum`.
+- **6** — toda a `DomainException` nova declarada com `#[RespostaErroDominio(X::class)]` no método
+  do Controller, e o envelope `Error<Nome>` acrescentado ao `CatalogoEnvelopesErro`.
+
+O `openapi.yaml` é regenerado por `php artisan openapi:gerar`, nunca editado à mão.
+
 ### 5 — Gerar e propor issue
 
 Gerar body no formato padrão do `/cria-issue`:
@@ -147,16 +159,19 @@ Gerar body no formato padrão do `/cria-issue`:
 
 ## FormRequests (se aplicável)
 
-| FormRequest            | authorize() chama                   | Auth. obrigatória | DTO::fromRequest()              |
-|------------------------|-------------------------------------|-------------------|---------------------------------|
-| CriarXxxRequest        | create(Xxx::class)                  | sim               | CriarXxxDto::fromRequest()      |
-| ListarXxxsRequest      | viewAny(Xxx::class)                 | sim               | —                               |
-| VerXxxRequest          | view($this->route('xxx'))           | sim               | —                               |
-| ActualizarXxxRequest   | update($this->route('xxx'))         | sim               | ActualizarXxxDto::fromRequest() |
-| EliminarXxxRequest     | delete($this->route('xxx'))         | sim               | —                               |
+| FormRequest            | authorize() chama                   | Auth. obrigatória | Nome no contrato        | DTO::fromRequest()              |
+|------------------------|-------------------------------------|-------------------|-------------------------|---------------------------------|
+| CriarXxxRequest        | create(Xxx::class)                  | sim               | `PedidoCriarXxx`        | CriarXxxDto::fromRequest()      |
+| ListarXxxsRequest      | viewAny(Xxx::class)                 | sim               | — (só query)            | —                               |
+| VerXxxRequest          | view($this->route('xxx'))           | sim               | — (sem corpo)           | —                               |
+| ActualizarXxxRequest   | update($this->route('xxx'))         | sim               | `PedidoAtualizarXxx`    | ActualizarXxxDto::fromRequest() |
+| EliminarXxxRequest     | delete($this->route('xxx'))         | sim               | — (sem corpo)           | —                               |
 
 Omitir coluna `DTO::fromRequest()` se não existem DTOs.
 Omitir secção completa se FormRequests não seleccionados.
+
+A coluna "Nome no contrato" é o `#[SchemaName]`; um travessão significa que o pedido não produz
+schema e não leva o atributo.
 
 ## Jobs (se aplicável)
 

@@ -61,7 +61,7 @@ Entidade de referência. Classifica documentos financeiros e define o tipo de mo
 | `id` | `string` | directo |
 | `nome` | `string` | directo |
 | `slug` | `string` | directo |
-| `tipo_movimento` | `string` | `->value` |
+| `tipo_movimento` | `TipoMovimento` | directo (case do enum, não `->value` — o contrato OpenAPI referencia o enum nomeado; na rede serializa igual) |
 | `deleted_at` | `?string` | `?->toIso8601String()` — null quando activa |
 
 ---
