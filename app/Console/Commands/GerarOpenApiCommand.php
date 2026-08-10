@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use Dedoc\Scramble\Generator;
-use Dedoc\Scramble\Scramble;
+use App\Shared\OpenApi\GeradorContratoOpenApi;
 use Illuminate\Console\Command;
 use Symfony\Component\Yaml\Yaml;
 
@@ -29,11 +28,11 @@ final class GerarOpenApiCommand extends Command
     /**
      * @throws \Throwable erro de análise do código (`Scramble::throwOnError()`)
      */
-    public function handle(Generator $gerador): int
+    public function handle(GeradorContratoOpenApi $gerador): int
     {
         $destino = $this->obterDestino();
         $contrato = Yaml::dump(
-            $gerador(Scramble::getGeneratorConfig(Scramble::DEFAULT_API)),
+            $gerador->gerar(),
             inline: 20,
             indent: 2,
             flags: Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK,

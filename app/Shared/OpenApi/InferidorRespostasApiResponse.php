@@ -7,10 +7,8 @@ namespace App\Shared\OpenApi;
 use App\Shared\Http\ApiResponse;
 use Dedoc\Scramble\Infer\Extensions\Event\StaticMethodCallEvent;
 use Dedoc\Scramble\Infer\Extensions\StaticMethodReturnTypeExtension;
-use Dedoc\Scramble\Support\Type\ArrayItemType_;
 use Dedoc\Scramble\Support\Type\ArrayType;
 use Dedoc\Scramble\Support\Type\Generic;
-use Dedoc\Scramble\Support\Type\KeyedArrayType;
 use Dedoc\Scramble\Support\Type\Literal\LiteralIntegerType;
 use Dedoc\Scramble\Support\Type\NullType;
 use Dedoc\Scramble\Support\Type\Type;
@@ -48,13 +46,18 @@ final class InferidorRespostasApiResponse implements StaticMethodReturnTypeExten
 
     /**
      * Envolve o tipo do recurso no envelope `{ data: <recurso> }`.
+     *
+     * O envelope sai como `Generic` de {@see EnvelopeDados} — e não como array
+     * anónimo — porque só um tipo com nome de classe pode ser reconhecido pelo
+     * {@see EsquematizadorEnvelopeDados} e promovido a schema nomeado.
+     *
+     * O recurso nunca é nulo: sem argumento inferido, `getArg()` devolve o seu próprio
+     * `UnknownType` por omissão.
      */
-    private function construirEnvelopeDeDados(?Type $recurso, int $estadoHttp): Type
+    private function construirEnvelopeDeDados(Type $recurso, int $estadoHttp): Type
     {
         return new Generic(JsonResponse::class, [
-            new KeyedArrayType([
-                new ArrayItemType_('data', $recurso ?? new ArrayType),
-            ]),
+            EnvelopeDados::envolver($recurso),
             new LiteralIntegerType($estadoHttp),
             new ArrayType,
         ]);

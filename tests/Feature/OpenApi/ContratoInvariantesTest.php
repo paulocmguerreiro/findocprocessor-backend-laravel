@@ -54,6 +54,105 @@ it('não deixa nenhuma resposta 2xx com corpo sem schema', function (): void {
     expect($semSchema)->toBeEmpty();
 });
 
+/**
+ * Espelho da invariante do `requestBody`, do lado das respostas. Um envelope inline
+ * repete-se em cada resposta e não tem nome: o gerador de tipos do frontend só cria
+ * um modelo por schema nomeado, pelo que o tipo do envelope ficaria espalhado por
+ * dezenas de definições anónimas.
+ *
+ * Só se exige de `application/json` — o corpo binário do download é um
+ * `string/format: binary`, que não é um recurso a que se possa dar nome.
+ */
+it('não deixa nenhuma resposta 2xx em JSON inline — todas referenciam um schema nomeado', function (): void {
+    $inline = [];
+
+    foreach (operacoesDoContrato() as $entrada) {
+        foreach (respostasDaOperacao($entrada['operacao']) as $codigo => $resposta) {
+            if (! str_starts_with((string) $codigo, '2')) {
+                continue;
+            }
+
+            $corpoJson = normalizarNoDoContrato($resposta['content'] ?? null)['application/json'] ?? null;
+            $schema = normalizarNoDoContrato($corpoJson)['schema'] ?? null;
+
+            if ($schema !== null && ! isset(normalizarNoDoContrato($schema)['$ref'])) {
+                $inline[] = strtoupper($entrada['metodo']).' '.$entrada['caminho'].' '.$codigo;
+            }
+        }
+    }
+
+    expect($inline)->toBeEmpty();
+});
+
+/**
+ * O contrário do que a promoção pretende: uma operação que redefine, tal e qual, uma
+ * forma que já tem nome público em `components.parameters`.
+ *
+ * A comparação é pela forma completa e não pelo nome do parâmetro, porque o mesmo
+ * nome pode ter formas legitimamente diferentes: o `estado` das listagens com
+ * SoftDelete filtra por `FiltroEstadoRegisto`, o de `documentos.index` por
+ * `EstadoDocumento`, e só o primeiro é partilhado.
+ */
+it('não deixa inline nenhum query param já promovido a components.parameters', function (): void {
+    $componentes = normalizarNoDoContrato(contratoOpenApiGerado()['components'] ?? null);
+    $promovidos = array_map(
+        fn (mixed $definicao): string => json_encode(normalizarNoDoContrato($definicao), JSON_THROW_ON_ERROR),
+        array_values(normalizarNoDoContrato($componentes['parameters'] ?? null)),
+    );
+
+    $redefinidos = [];
+
+    foreach (operacoesDoContrato() as $entrada) {
+        foreach (normalizarNoDoContrato($entrada['operacao']['parameters'] ?? null) as $parametro) {
+            $parametro = normalizarNoDoContrato($parametro);
+
+            if (in_array(json_encode($parametro, JSON_THROW_ON_ERROR), $promovidos, true)) {
+                $nomeQueryParam = $parametro['name'] ?? '?';
+                $redefinidos[] = strtoupper($entrada['metodo']).' '.$entrada['caminho'].' → '.(is_string($nomeQueryParam) ? $nomeQueryParam : '?');
+            }
+        }
+    }
+
+    expect($promovidos)->not->toBeEmpty()
+        ->and($redefinidos)->toBeEmpty();
+});
+
+/**
+ * O `gen-models.mjs` do frontend decide `errors.ts` vs `.model.ts` pelo prefixo do
+ * nome: um schema de recurso batizado `Error*` iria parar ao ficheiro errado.
+ */
+it('reserva o prefixo Error aos envelopes de erro', function (): void {
+    $comPrefixoError = array_values(array_filter(
+        array_keys(schemasDoContrato()),
+        fn (string $nome): bool => str_starts_with($nome, 'Error'),
+    ));
+
+    expect($comPrefixoError)->toEqualCanonicalizing(array_keys(CatalogoEnvelopesErro::schemas()));
+});
+
+/**
+ * O `TypeTransformer` do gerador guarda em cache o schema de cada tipo, mas exclui
+ * dessa cache os `JsonResource`, porque a forma de um Resource depende das relações
+ * que a análise de eager-load encontrou carregadas — e isso não aparece na
+ * representação textual do tipo. O envelope embrulha um Resource e herda a exclusão
+ * (ver `EnvelopeDados::MARCA_SEM_CACHE`).
+ *
+ * Sem ela, todas as respostas do mesmo Resource colapsam na primeira forma resolvida:
+ * sem erro nenhum, e com o contrato a prometer campos obrigatórios que a resposta não
+ * traz — ou a omitir os que traz. Este teste fixa as duas formas que hoje coexistem.
+ */
+it('mantém distintas as variantes de eager-load do mesmo recurso', function (string $operacao, string $envelope): void {
+    expect(obterEnvelopeDaRespostaDeSucesso($operacao))->toBe($envelope);
+})->with([
+    'documento sem relações carregadas' => ['documento.upload', 'EnvelopeDocumento'],
+    'documento reprocessado' => ['documento.reprocessar', 'EnvelopeDocumento'],
+    'documento com relações carregadas' => ['documentos.show', 'EnvelopeDocumentoComRelacoes'],
+    'documento atualizado' => ['documentos.update', 'EnvelopeDocumentoComRelacoes'],
+    'documento criado manualmente' => ['documentos.store', 'EnvelopeDocumentoComRelacoes'],
+    'tipo de documento sem categoria carregada' => ['tipos-documento.show', 'EnvelopeTipoDocumento'],
+    'tipo de documento com categoria carregada' => ['tipos-documento.store', 'EnvelopeTipoDocumentoComRelacoes'],
+]);
+
 it('regista os envelopes de erro em components.schemas', function (): void {
     expect(array_keys(schemasDoContrato()))
         ->toContain(...array_keys(CatalogoEnvelopesErro::schemas()));
@@ -143,9 +242,8 @@ it('não declara 422 em operações sem entrada validável nem erro de domínio'
 
     foreach (operacoesDoContrato() as $entrada) {
         $temCorpo = isset($entrada['operacao']['requestBody']);
-        $parametros = $entrada['operacao']['parameters'] ?? [];
-        $temQuery = collect(is_array($parametros) ? $parametros : [])
-            ->contains(fn (mixed $parametro): bool => is_array($parametro) && ($parametro['in'] ?? null) === 'query');
+        $temQuery = collect(parametrosDaOperacao($entrada['operacao']))
+            ->contains(fn (array $parametro): bool => ($parametro['in'] ?? null) === 'query');
 
         if ($temCorpo || $temQuery || excecoesDeDominioDeclaradas($entrada['caminho'], $entrada['metodo']) !== []) {
             continue;
@@ -254,6 +352,60 @@ it('exige bearerAuth nas rotas autenticadas e deixa o login explicitamente públ
     $seguranca = contratoOpenApiGerado()['security'] ?? [];
     expect($seguranca)->toBe([['bearerAuth' => []]]);
 });
+
+/**
+ * Parâmetros de uma operação, com as referências a `components.parameters` resolvidas.
+ *
+ * Sem resolver, uma operação cujos query params foram todos promovidos parecia não ter
+ * entrada validável nenhuma.
+ *
+ * @param  array<array-key, mixed>  $operacao
+ * @return list<array<array-key, mixed>>
+ */
+function parametrosDaOperacao(array $operacao): array
+{
+    $componentes = normalizarNoDoContrato(contratoOpenApiGerado()['components'] ?? null);
+    $catalogo = normalizarNoDoContrato($componentes['parameters'] ?? null);
+    $parametros = [];
+
+    foreach (normalizarNoDoContrato($operacao['parameters'] ?? null) as $parametro) {
+        $referencia = normalizarNoDoContrato($parametro)['$ref'] ?? null;
+
+        $parametros[] = is_string($referencia)
+            ? normalizarNoDoContrato($catalogo[class_basename($referencia)] ?? null)
+            : normalizarNoDoContrato($parametro);
+    }
+
+    return $parametros;
+}
+
+/**
+ * Nome do schema referenciado pela resposta de sucesso (2xx com corpo) de uma operação.
+ */
+function obterEnvelopeDaRespostaDeSucesso(string $operationId): ?string
+{
+    foreach (operacoesDoContrato() as $entrada) {
+        if (($entrada['operacao']['operationId'] ?? null) !== $operationId) {
+            continue;
+        }
+
+        foreach (respostasDaOperacao($entrada['operacao']) as $codigo => $resposta) {
+            if (! str_starts_with((string) $codigo, '2')) {
+                continue;
+            }
+
+            foreach (schemasDoCorpo($resposta) as $schema) {
+                $referencia = normalizarNoDoContrato($schema)['$ref'] ?? null;
+
+                if (is_string($referencia)) {
+                    return class_basename($referencia);
+                }
+            }
+        }
+    }
+
+    return null;
+}
 
 /**
  * Exceções de domínio declaradas por `#[RespostaErroDominio]` no Controller da rota.

@@ -28,12 +28,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Token'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeToken'
         422:
           description: 'Dados do pedido inválidos.'
           content:
@@ -80,12 +75,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Token'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeToken'
         401:
           description: 'Pedido sem autenticação válida.'
           content:
@@ -105,100 +95,22 @@ paths:
       tags:
         - CategoriaDocumento
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoCategorias'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
-        -
-          name: estado
-          in: query
-          schema:
-            $ref: '#/components/schemas/FiltroEstadoRegisto'
+        - $ref: '#/components/parameters/ParametroDirecao'
+        - $ref: '#/components/parameters/ParametroCursor'
+        - $ref: '#/components/parameters/ParametroEstadoRegisto'
       responses:
         200:
           description: 'Paginated set of `CategoriaDocumento`'
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/CategoriaDocumento'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoCategoriaDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -234,12 +146,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/CategoriaDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeCategoriaDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -279,12 +186,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/CategoriaDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeCategoriaDocumento'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -329,12 +231,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/CategoriaDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeCategoriaDocumento'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -415,12 +312,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/CategoriaDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeCategoriaDocumento'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -457,12 +349,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Documento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -496,100 +383,26 @@ paths:
       tags:
         - Documento
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoDocumentos'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
+        - $ref: '#/components/parameters/ParametroDirecao'
         -
           name: estado
           in: query
           schema:
             $ref: '#/components/schemas/EstadoDocumento'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ParametroCursor'
       responses:
         200:
           description: 'Paginated set of `Documento`'
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Documento'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -625,19 +438,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    allOf:
-                      - $ref: '#/components/schemas/Documento'
-                      -
-                        type: object
-                        required:
-                          - fornecedor
-                          - cliente
-                          - categoria
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeDocumentoComRelacoes'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -679,19 +480,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    allOf:
-                      - $ref: '#/components/schemas/Documento'
-                      -
-                        type: object
-                        required:
-                          - fornecedor
-                          - cliente
-                          - categoria
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeDocumentoComRelacoes'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -736,19 +525,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    allOf:
-                      - $ref: '#/components/schemas/Documento'
-                      -
-                        type: object
-                        required:
-                          - fornecedor
-                          - cliente
-                          - categoria
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeDocumentoComRelacoes'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -883,12 +660,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Documento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -922,100 +694,22 @@ paths:
       tags:
         - Entidade
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoEntidades'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
-        -
-          name: estado
-          in: query
-          schema:
-            $ref: '#/components/schemas/FiltroEstadoRegisto'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ParametroDirecao'
+        - $ref: '#/components/parameters/ParametroEstadoRegisto'
+        - $ref: '#/components/parameters/ParametroCursor'
       responses:
         200:
           description: 'Paginated set of `Entidade`'
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Entidade'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoEntidade'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1051,12 +745,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1096,12 +785,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1146,12 +830,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1232,12 +911,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1277,12 +951,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1330,12 +999,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1367,95 +1031,21 @@ paths:
       tags:
         - Role
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoRoles'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ParametroDirecao'
+        - $ref: '#/components/parameters/ParametroCursor'
       responses:
         200:
           description: 'Paginated set of `Role`'
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Role'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoRole'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1491,12 +1081,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Role'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeRole'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1535,12 +1120,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Role'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeRole'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1584,12 +1164,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Role'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeRole'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1655,28 +1230,14 @@ paths:
       tags:
         - TipoDocumento
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoTiposDocumento'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ParametroDirecao'
+        - $ref: '#/components/parameters/ParametroCursor'
         -
           name: id_categoria
           in: query
@@ -1689,67 +1250,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/TipoDocumento'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoTipoDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1785,17 +1286,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    allOf:
-                      - $ref: '#/components/schemas/TipoDocumento'
-                      -
-                        type: object
-                        required:
-                          - categoria
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeTipoDocumentoComRelacoes'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1835,12 +1326,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/TipoDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeTipoDocumento'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1885,12 +1371,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/TipoDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeTipoDocumento'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1957,100 +1438,22 @@ paths:
       tags:
         - Utilizador
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoUtilizadores'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
-        -
-          name: estado
-          in: query
-          schema:
-            $ref: '#/components/schemas/FiltroEstadoRegisto'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ParametroDirecao'
+        - $ref: '#/components/parameters/ParametroEstadoRegisto'
+        - $ref: '#/components/parameters/ParametroCursor'
       responses:
         200:
           description: 'Paginated set of `Utilizador`'
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Utilizador'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoUtilizador'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -2086,12 +1489,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Utilizador'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeUtilizador'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -2130,12 +1528,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Utilizador'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeUtilizador'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -2179,12 +1572,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Utilizador'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeUtilizador'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -2310,12 +1698,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Utilizador'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeUtilizador'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -2518,6 +1901,186 @@ components:
         - e_empresa_aplicacao
         - deleted_at
       title: Entidade
+    EnvelopeCategoriaDocumento:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CategoriaDocumento'
+      required:
+        - data
+      title: EnvelopeCategoriaDocumento
+    EnvelopeDocumento:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Documento'
+      required:
+        - data
+      title: EnvelopeDocumento
+    EnvelopeDocumentoComRelacoes:
+      type: object
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Documento'
+            -
+              type: object
+              required:
+                - fornecedor
+                - cliente
+                - categoria
+      required:
+        - data
+      title: EnvelopeDocumentoComRelacoes
+    EnvelopeEntidade:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Entidade'
+      required:
+        - data
+      title: EnvelopeEntidade
+    EnvelopePaginadoCategoriaDocumento:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoriaDocumento'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoCategoriaDocumento
+    EnvelopePaginadoDocumento:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Documento'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoDocumento
+    EnvelopePaginadoEntidade:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entidade'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoEntidade
+    EnvelopePaginadoRole:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoRole
+    EnvelopePaginadoTipoDocumento:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipoDocumento'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoTipoDocumento
+    EnvelopePaginadoUtilizador:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Utilizador'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoUtilizador
+    EnvelopeRole:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Role'
+      required:
+        - data
+      title: EnvelopeRole
+    EnvelopeTipoDocumento:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/TipoDocumento'
+      required:
+        - data
+      title: EnvelopeTipoDocumento
+    EnvelopeTipoDocumentoComRelacoes:
+      type: object
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/TipoDocumento'
+            -
+              type: object
+              required:
+                - categoria
+      required:
+        - data
+      title: EnvelopeTipoDocumentoComRelacoes
+    EnvelopeToken:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Token'
+      required:
+        - data
+      title: EnvelopeToken
+    EnvelopeUtilizador:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Utilizador'
+      required:
+        - data
+      title: EnvelopeUtilizador
     ErrorAgrupamentoInvalido:
       type: object
       description: 'Fusão de entidades não permitida pelas regras de negócio.'
@@ -2700,6 +2263,59 @@ components:
         - somente_ativos
         - somente_inativos
       title: FiltroEstadoRegisto
+    LinksPaginacao:
+      type: object
+      properties:
+        first:
+          type:
+            - string
+            - 'null'
+        last:
+          type:
+            - string
+            - 'null'
+        prev:
+          type:
+            - string
+            - 'null'
+        next:
+          type:
+            - string
+            - 'null'
+      required:
+        - first
+        - last
+        - prev
+        - next
+      title: LinksPaginacao
+    MetaPaginacao:
+      type: object
+      properties:
+        path:
+          type:
+            - string
+            - 'null'
+          description: 'Base path for paginator generated URLs.'
+        per_page:
+          type: integer
+          description: 'Number of items shown per page.'
+          minimum: 0
+        next_cursor:
+          type:
+            - string
+            - 'null'
+          description: 'The "cursor" that points to the next set of items.'
+        prev_cursor:
+          type:
+            - string
+            - 'null'
+          description: 'The "cursor" that points to the previous set of items.'
+      required:
+        - path
+        - per_page
+        - next_cursor
+        - prev_cursor
+      title: MetaPaginacao
     ModoReprocessamento:
       type: string
       description: |
@@ -3172,3 +2788,26 @@ components:
         - deleted_at
         - created_at
       title: Utilizador
+  parameters:
+    ParametroCursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+    ParametroDirecao:
+      name: direction
+      in: query
+      schema:
+        $ref: '#/components/schemas/DirecaoOrdenacao'
+    ParametroEstadoRegisto:
+      name: estado
+      in: query
+      schema:
+        $ref: '#/components/schemas/FiltroEstadoRegisto'
+    ParametroPorPagina:
+      name: per_page
+      in: query
+      schema:
+        type: integer
+        minimum: 1.0
+        maximum: 100.0
