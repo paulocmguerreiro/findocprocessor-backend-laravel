@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Shared\OpenApi\EsquematizadorEnvelopeDados;
 use App\Shared\OpenApi\InferidorCasesEnum;
 use App\Shared\OpenApi\InferidorRespostasApiResponse;
+use App\Shared\OpenApi\TransformadorEnvelopePaginado;
 use App\Shared\OpenApi\TransformadorRespostasErro;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\SecurityDocumentation\MiddlewareAuthSecurityStrategy;
@@ -53,6 +54,12 @@ final class ScrambleServiceProvider extends ServiceProvider
                     ],
                 ],
             ])
-            ->withDocumentTransformers(TransformadorRespostasErro::class);
+            // A ordem é explícita: o transformer de erros só toca em 4xx/429 e o de
+            // paginação só em 2xx, mas deixar a sequência ao acaso convidava a que uma
+            // alteração futura num deles passasse a depender do outro sem se notar.
+            ->withDocumentTransformers([
+                TransformadorRespostasErro::class,
+                TransformadorEnvelopePaginado::class,
+            ]);
     }
 }

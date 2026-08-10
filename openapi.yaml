@@ -128,67 +128,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/CategoriaDocumento'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoCategoriaDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -494,67 +434,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Documento'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -879,67 +759,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Entidade'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoEntidade'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1289,67 +1109,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Role'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoRole'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1568,67 +1328,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/TipoDocumento'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoTipoDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1849,67 +1549,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Utilizador'
-                  links:
-                    type: object
-                    properties:
-                      first:
-                        type:
-                          - string
-                          - 'null'
-                      last:
-                        type:
-                          - string
-                          - 'null'
-                      prev:
-                        type:
-                          - string
-                          - 'null'
-                      next:
-                        type:
-                          - string
-                          - 'null'
-                    required:
-                      - first
-                      - last
-                      - prev
-                      - next
-                  meta:
-                    type: object
-                    properties:
-                      path:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'Base path for paginator generated URLs.'
-                      per_page:
-                        type: integer
-                        description: 'Number of items shown per page.'
-                        minimum: 0
-                      next_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the next set of items.'
-                      prev_cursor:
-                        type:
-                          - string
-                          - 'null'
-                        description: 'The "cursor" that points to the previous set of items.'
-                    required:
-                      - path
-                      - per_page
-                      - next_cursor
-                      - prev_cursor
-                required:
-                  - data
-                  - links
-                  - meta
+                $ref: '#/components/schemas/EnvelopePaginadoUtilizador'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -2396,6 +2036,102 @@ components:
       required:
         - data
       title: EnvelopeEntidade
+    EnvelopePaginadoCategoriaDocumento:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoriaDocumento'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoCategoriaDocumento
+    EnvelopePaginadoDocumento:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Documento'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoDocumento
+    EnvelopePaginadoEntidade:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entidade'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoEntidade
+    EnvelopePaginadoRole:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoRole
+    EnvelopePaginadoTipoDocumento:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipoDocumento'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoTipoDocumento
+    EnvelopePaginadoUtilizador:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Utilizador'
+        links:
+          $ref: '#/components/schemas/LinksPaginacao'
+        meta:
+          $ref: '#/components/schemas/MetaPaginacao'
+      required:
+        - data
+        - links
+        - meta
+      title: EnvelopePaginadoUtilizador
     EnvelopeRole:
       type: object
       properties:
@@ -2623,6 +2359,59 @@ components:
         - somente_ativos
         - somente_inativos
       title: FiltroEstadoRegisto
+    LinksPaginacao:
+      type: object
+      properties:
+        first:
+          type:
+            - string
+            - 'null'
+        last:
+          type:
+            - string
+            - 'null'
+        prev:
+          type:
+            - string
+            - 'null'
+        next:
+          type:
+            - string
+            - 'null'
+      required:
+        - first
+        - last
+        - prev
+        - next
+      title: LinksPaginacao
+    MetaPaginacao:
+      type: object
+      properties:
+        path:
+          type:
+            - string
+            - 'null'
+          description: 'Base path for paginator generated URLs.'
+        per_page:
+          type: integer
+          description: 'Number of items shown per page.'
+          minimum: 0
+        next_cursor:
+          type:
+            - string
+            - 'null'
+          description: 'The "cursor" that points to the next set of items.'
+        prev_cursor:
+          type:
+            - string
+            - 'null'
+          description: 'The "cursor" that points to the previous set of items.'
+      required:
+        - path
+        - per_page
+        - next_cursor
+        - prev_cursor
+      title: MetaPaginacao
     ModoReprocessamento:
       type: string
       description: |

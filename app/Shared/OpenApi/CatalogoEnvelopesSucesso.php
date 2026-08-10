@@ -39,6 +39,15 @@ final class CatalogoEnvelopesSucesso
     ];
 
     /**
+     * `links` e `meta` são iguais em todas as listagens — a paginação por cursor é
+     * obrigatória no projeto, logo há uma única forma de cada — pelo que são schemas
+     * partilhados, e não um par por recurso.
+     */
+    public const string LINKS_PAGINACAO = 'LinksPaginacao';
+
+    public const string META_PAGINACAO = 'MetaPaginacao';
+
+    /**
      * `null` quando o conteúdo de `data` não é um recurso nomeável — por exemplo um
      * array literal passado a `ApiResponse::devolverSucesso`. Nesse caso o envelope
      * fica inline, como estava antes de haver envelopes nomeados.
@@ -65,6 +74,15 @@ final class CatalogoEnvelopesSucesso
             self::nomearRecurso($recursoBase),
             self::obterCamposObrigatoriosExtra($recurso),
         );
+    }
+
+    /**
+     * O envelope paginado é sempre nomeado: o conteúdo de uma listagem é, por
+     * construção, uma coleção de um recurso com schema próprio.
+     */
+    public static function nomearEnvelopePaginado(Reference $recurso): string
+    {
+        return 'EnvelopePaginado'.self::nomearRecurso($recurso);
     }
 
     /**
