@@ -72,7 +72,13 @@ tem guarda automática, e a coluna diz qual.
 | 6 | Toda a subclasse de `DomainException` declarada em pelo menos um Controller, via `#[RespostaErroDominio]` | `tests/Feature/OpenApi/ExcecoesDeclaradasTest.php`, por reflexão |
 
 As invariantes do documento vivem em `tests/Feature/OpenApi/ContratoInvariantesTest.php` e correm
-sobre o documento gerado em memória, não sobre o ficheiro commitado.
+sobre o documento gerado em memória, não sobre o ficheiro commitado. Além dos 6 requisitos por
+feature, esse ficheiro guarda o mecanismo de reutilização em `components` (ver
+`04-infra/contrato-openapi.md`): nenhuma resposta 2xx com corpo fica com schema inline (espelho da
+invariante já existente para `requestBody`), nenhum dos 4 query params promovidos a
+`components.parameters` fica inline em qualquer operação, as variantes de eager-load do mesmo
+recurso mantêm-se distintas (guarda contra o colapso silencioso de `EnvelopeDados`), e nenhum nome
+de schema novo começa por `Error` fora dos 8 envelopes de erro já existentes.
 
 **Porquê cada um:**
 

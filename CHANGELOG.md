@@ -6,6 +6,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+### Changed
+- **Issue #127** — Envelopes de resposta e query params reutilizados extraídos para `components` do `openapi.yaml`: 33 respostas 2xx que saíam com corpo inline (`{ data: <recurso> }`, variantes de eager-load, `{ data, links, meta }` paginado) passam a `$ref` para 17 schemas nomeados (`Envelope<Recurso>`, `Envelope<Recurso>ComRelacoes`, `EnvelopePaginado<Recurso>`, `LinksPaginacao`, `MetaPaginacao`); `per_page`/`direction`/`cursor`/`estado` (`FiltroEstadoRegisto`) passam a `$ref` para 4 `components.parameters` nas 6 operações `*.index`. Forma dos dados em runtime inalterada — nenhum Controller, Action, Resource ou `ApiResponse` muda
+  - Infra nova em `App\Shared\OpenApi`: `EnvelopeDados` + `CatalogoEnvelopesSucesso` + `EsquematizadorEnvelopeDados` nomeiam o envelope de sucesso; `TransformadorEnvelopePaginado` nomeia o envelope paginado e `links`/`meta`; `CatalogoParametrosListagem` + `NormalizadorParametrosListagem` promovem os query params repetidos; `GeradorContratoOpenApi` centraliza a geração + normalização num seam único (comando e testes)
+  - `ContratoInvariantesTest` ganha guardas novas: nenhuma resposta 2xx com corpo inline, nenhum parâmetro promovido inline, variantes de eager-load do mesmo recurso mantêm-se distintas
+  - Seguimento noutro repo (`findocprocessor-frontend`, depois do merge): bucket próprio no `gen-models.mjs` para os 17 schemas de envelope/paginação
+  - 1302 testes, 100% cobertura + type coverage, Larastan 9 — verde em MySQL
+
 ### Added
 - **Issue #124** — `openapi.yaml` passa a ser **gerado a partir do código** (`dedoc/scramble`), nunca escrito à mão; `composer test:openapi` (`openapi:gerar --verificar`) falha o CI se o ficheiro divergir. Documento passa de 1786 para ~4080 linhas: 43 schemas nomeados (eram 16), zero `requestBody` inline (eram 17), 13 enums nomeados (eram 3), zero operações sem descrição
   - Infra nova em `App\Shared\OpenApi`: `InferidorRespostasApiResponse` (ensina o gerador a ler `ApiResponse::devolverSucesso/Criado/Vazio/Paginado`), `InferidorCasesEnum` (`Enum::from()` sai como `$ref`, não `string`), `CatalogoEnvelopesErro` (fonte única dos 8 envelopes `Error*`), `TransformadorRespostasErro` (substitui as respostas de erro inferidas, remove o 422 sobre-declarado, acrescenta o 429 em rotas `throttle:`)
