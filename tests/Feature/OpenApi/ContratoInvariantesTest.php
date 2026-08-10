@@ -55,6 +55,82 @@ it('não deixa nenhuma resposta 2xx com corpo sem schema', function (): void {
 });
 
 /**
+ * Espelho da invariante do `requestBody`, do lado das respostas. Um envelope inline
+ * repete-se em cada resposta e não tem nome: o gerador de tipos do frontend só cria
+ * um modelo por schema nomeado, pelo que o tipo do envelope ficaria espalhado por
+ * dezenas de definições anónimas.
+ *
+ * Só se exige de `application/json` — o corpo binário do download é um
+ * `string/format: binary`, que não é um recurso a que se possa dar nome.
+ */
+it('não deixa nenhuma resposta 2xx em JSON inline — todas referenciam um schema nomeado', function (): void {
+    $inline = [];
+
+    foreach (operacoesDoContrato() as $entrada) {
+        foreach (respostasDaOperacao($entrada['operacao']) as $codigo => $resposta) {
+            if (! str_starts_with((string) $codigo, '2')) {
+                continue;
+            }
+
+            $corpoJson = normalizarNoDoContrato($resposta['content'] ?? null)['application/json'] ?? null;
+            $schema = normalizarNoDoContrato($corpoJson)['schema'] ?? null;
+
+            if ($schema !== null && ! isset(normalizarNoDoContrato($schema)['$ref'])) {
+                $inline[] = strtoupper($entrada['metodo']).' '.$entrada['caminho'].' '.$codigo;
+            }
+        }
+    }
+
+    expect($inline)->toBeEmpty();
+});
+
+/**
+ * O contrário do que a promoção pretende: uma operação que redefine, tal e qual, uma
+ * forma que já tem nome público em `components.parameters`.
+ *
+ * A comparação é pela forma completa e não pelo nome do parâmetro, porque o mesmo
+ * nome pode ter formas legitimamente diferentes: o `estado` das listagens com
+ * SoftDelete filtra por `FiltroEstadoRegisto`, o de `documentos.index` por
+ * `EstadoDocumento`, e só o primeiro é partilhado.
+ */
+it('não deixa inline nenhum query param já promovido a components.parameters', function (): void {
+    $componentes = normalizarNoDoContrato(contratoOpenApiGerado()['components'] ?? null);
+    $promovidos = array_map(
+        fn (mixed $definicao): string => json_encode(normalizarNoDoContrato($definicao), JSON_THROW_ON_ERROR),
+        array_values(normalizarNoDoContrato($componentes['parameters'] ?? null)),
+    );
+
+    $redefinidos = [];
+
+    foreach (operacoesDoContrato() as $entrada) {
+        foreach (normalizarNoDoContrato($entrada['operacao']['parameters'] ?? null) as $parametro) {
+            $parametro = normalizarNoDoContrato($parametro);
+
+            if (in_array(json_encode($parametro, JSON_THROW_ON_ERROR), $promovidos, true)) {
+                $nomeQueryParam = $parametro['name'] ?? '?';
+                $redefinidos[] = strtoupper($entrada['metodo']).' '.$entrada['caminho'].' → '.(is_string($nomeQueryParam) ? $nomeQueryParam : '?');
+            }
+        }
+    }
+
+    expect($promovidos)->not->toBeEmpty()
+        ->and($redefinidos)->toBeEmpty();
+});
+
+/**
+ * O `gen-models.mjs` do frontend decide `errors.ts` vs `.model.ts` pelo prefixo do
+ * nome: um schema de recurso batizado `Error*` iria parar ao ficheiro errado.
+ */
+it('reserva o prefixo Error aos envelopes de erro', function (): void {
+    $comPrefixoError = array_values(array_filter(
+        array_keys(schemasDoContrato()),
+        fn (string $nome): bool => str_starts_with($nome, 'Error'),
+    ));
+
+    expect($comPrefixoError)->toEqualCanonicalizing(array_keys(CatalogoEnvelopesErro::schemas()));
+});
+
+/**
  * O `TypeTransformer` do gerador guarda em cache o schema de cada tipo, mas exclui
  * dessa cache os `JsonResource`, porque a forma de um Resource depende das relações
  * que a análise de eager-load encontrou carregadas — e isso não aparece na
