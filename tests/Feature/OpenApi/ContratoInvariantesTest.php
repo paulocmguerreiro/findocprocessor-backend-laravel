@@ -54,6 +54,29 @@ it('não deixa nenhuma resposta 2xx com corpo sem schema', function (): void {
     expect($semSchema)->toBeEmpty();
 });
 
+/**
+ * O `TypeTransformer` do gerador guarda em cache o schema de cada tipo, mas exclui
+ * dessa cache os `JsonResource`, porque a forma de um Resource depende das relações
+ * que a análise de eager-load encontrou carregadas — e isso não aparece na
+ * representação textual do tipo. O envelope embrulha um Resource e herda a exclusão
+ * (ver `EnvelopeDados::MARCA_SEM_CACHE`).
+ *
+ * Sem ela, todas as respostas do mesmo Resource colapsam na primeira forma resolvida:
+ * sem erro nenhum, e com o contrato a prometer campos obrigatórios que a resposta não
+ * traz — ou a omitir os que traz. Este teste fixa as duas formas que hoje coexistem.
+ */
+it('mantém distintas as variantes de eager-load do mesmo recurso', function (string $operacao, string $envelope): void {
+    expect(obterEnvelopeDaRespostaDeSucesso($operacao))->toBe($envelope);
+})->with([
+    'documento sem relações carregadas' => ['documento.upload', 'EnvelopeDocumento'],
+    'documento reprocessado' => ['documento.reprocessar', 'EnvelopeDocumento'],
+    'documento com relações carregadas' => ['documentos.show', 'EnvelopeDocumentoComRelacoes'],
+    'documento atualizado' => ['documentos.update', 'EnvelopeDocumentoComRelacoes'],
+    'documento criado manualmente' => ['documentos.store', 'EnvelopeDocumentoComRelacoes'],
+    'tipo de documento sem categoria carregada' => ['tipos-documento.show', 'EnvelopeTipoDocumento'],
+    'tipo de documento com categoria carregada' => ['tipos-documento.store', 'EnvelopeTipoDocumentoComRelacoes'],
+]);
+
 it('regista os envelopes de erro em components.schemas', function (): void {
     expect(array_keys(schemasDoContrato()))
         ->toContain(...array_keys(CatalogoEnvelopesErro::schemas()));
@@ -254,6 +277,34 @@ it('exige bearerAuth nas rotas autenticadas e deixa o login explicitamente públ
     $seguranca = contratoOpenApiGerado()['security'] ?? [];
     expect($seguranca)->toBe([['bearerAuth' => []]]);
 });
+
+/**
+ * Nome do schema referenciado pela resposta de sucesso (2xx com corpo) de uma operação.
+ */
+function obterEnvelopeDaRespostaDeSucesso(string $operationId): ?string
+{
+    foreach (operacoesDoContrato() as $entrada) {
+        if (($entrada['operacao']['operationId'] ?? null) !== $operationId) {
+            continue;
+        }
+
+        foreach (respostasDaOperacao($entrada['operacao']) as $codigo => $resposta) {
+            if (! str_starts_with((string) $codigo, '2')) {
+                continue;
+            }
+
+            foreach (schemasDoCorpo($resposta) as $schema) {
+                $referencia = normalizarNoDoContrato($schema)['$ref'] ?? null;
+
+                if (is_string($referencia)) {
+                    return class_basename($referencia);
+                }
+            }
+        }
+    }
+
+    return null;
+}
 
 /**
  * Exceções de domínio declaradas por `#[RespostaErroDominio]` no Controller da rota.

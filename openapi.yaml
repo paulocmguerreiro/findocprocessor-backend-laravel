@@ -28,12 +28,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Token'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeToken'
         422:
           description: 'Dados do pedido inválidos.'
           content:
@@ -80,12 +75,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Token'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeToken'
         401:
           description: 'Pedido sem autenticação válida.'
           content:
@@ -234,12 +224,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/CategoriaDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeCategoriaDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -279,12 +264,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/CategoriaDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeCategoriaDocumento'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -329,12 +309,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/CategoriaDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeCategoriaDocumento'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -415,12 +390,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/CategoriaDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeCategoriaDocumento'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -457,12 +427,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Documento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -625,19 +590,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    allOf:
-                      - $ref: '#/components/schemas/Documento'
-                      -
-                        type: object
-                        required:
-                          - fornecedor
-                          - cliente
-                          - categoria
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeDocumentoComRelacoes'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -679,19 +632,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    allOf:
-                      - $ref: '#/components/schemas/Documento'
-                      -
-                        type: object
-                        required:
-                          - fornecedor
-                          - cliente
-                          - categoria
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeDocumentoComRelacoes'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -736,19 +677,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    allOf:
-                      - $ref: '#/components/schemas/Documento'
-                      -
-                        type: object
-                        required:
-                          - fornecedor
-                          - cliente
-                          - categoria
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeDocumentoComRelacoes'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -883,12 +812,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Documento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeDocumento'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1051,12 +975,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1096,12 +1015,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1146,12 +1060,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1232,12 +1141,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1277,12 +1181,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1330,12 +1229,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Entidade'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeEntidade'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1491,12 +1385,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Role'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeRole'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1535,12 +1424,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Role'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeRole'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1584,12 +1468,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Role'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeRole'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1785,17 +1664,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    allOf:
-                      - $ref: '#/components/schemas/TipoDocumento'
-                      -
-                        type: object
-                        required:
-                          - categoria
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeTipoDocumentoComRelacoes'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -1835,12 +1704,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/TipoDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeTipoDocumento'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -1885,12 +1749,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/TipoDocumento'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeTipoDocumento'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -2086,12 +1945,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Utilizador'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeUtilizador'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -2130,12 +1984,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Utilizador'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeUtilizador'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -2179,12 +2028,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Utilizador'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeUtilizador'
         403:
           description: 'Utilizador autenticado sem permissão para a operação.'
           content:
@@ -2310,12 +2154,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  data:
-                    $ref: '#/components/schemas/Utilizador'
-                required:
-                  - data
+                $ref: '#/components/schemas/EnvelopeUtilizador'
         404:
           description: 'Recurso inexistente.'
           content:
@@ -2518,6 +2357,90 @@ components:
         - e_empresa_aplicacao
         - deleted_at
       title: Entidade
+    EnvelopeCategoriaDocumento:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CategoriaDocumento'
+      required:
+        - data
+      title: EnvelopeCategoriaDocumento
+    EnvelopeDocumento:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Documento'
+      required:
+        - data
+      title: EnvelopeDocumento
+    EnvelopeDocumentoComRelacoes:
+      type: object
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/Documento'
+            -
+              type: object
+              required:
+                - fornecedor
+                - cliente
+                - categoria
+      required:
+        - data
+      title: EnvelopeDocumentoComRelacoes
+    EnvelopeEntidade:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Entidade'
+      required:
+        - data
+      title: EnvelopeEntidade
+    EnvelopeRole:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Role'
+      required:
+        - data
+      title: EnvelopeRole
+    EnvelopeTipoDocumento:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/TipoDocumento'
+      required:
+        - data
+      title: EnvelopeTipoDocumento
+    EnvelopeTipoDocumentoComRelacoes:
+      type: object
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/TipoDocumento'
+            -
+              type: object
+              required:
+                - categoria
+      required:
+        - data
+      title: EnvelopeTipoDocumentoComRelacoes
+    EnvelopeToken:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Token'
+      required:
+        - data
+      title: EnvelopeToken
+    EnvelopeUtilizador:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Utilizador'
+      required:
+        - data
+      title: EnvelopeUtilizador
     ErrorAgrupamentoInvalido:
       type: object
       description: 'Fusão de entidades não permitida pelas regras de negócio.'

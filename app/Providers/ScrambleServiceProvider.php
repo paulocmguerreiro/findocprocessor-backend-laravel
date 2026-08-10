@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Shared\OpenApi\EsquematizadorEnvelopeDados;
 use App\Shared\OpenApi\InferidorCasesEnum;
 use App\Shared\OpenApi\InferidorRespostasApiResponse;
 use App\Shared\OpenApi\TransformadorRespostasErro;
@@ -35,6 +36,7 @@ final class ScrambleServiceProvider extends ServiceProvider
         Scramble::registerExtensions([
             InferidorRespostasApiResponse::class,
             InferidorCasesEnum::class,
+            EsquematizadorEnvelopeDados::class,
         ]);
 
         Scramble::configure()
