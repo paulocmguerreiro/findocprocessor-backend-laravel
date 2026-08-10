@@ -166,9 +166,8 @@ it('não declara 422 em operações sem entrada validável nem erro de domínio'
 
     foreach (operacoesDoContrato() as $entrada) {
         $temCorpo = isset($entrada['operacao']['requestBody']);
-        $parametros = $entrada['operacao']['parameters'] ?? [];
-        $temQuery = collect(is_array($parametros) ? $parametros : [])
-            ->contains(fn (mixed $parametro): bool => is_array($parametro) && ($parametro['in'] ?? null) === 'query');
+        $temQuery = collect(parametrosDaOperacao($entrada['operacao']))
+            ->contains(fn (array $parametro): bool => ($parametro['in'] ?? null) === 'query');
 
         if ($temCorpo || $temQuery || excecoesDeDominioDeclaradas($entrada['caminho'], $entrada['metodo']) !== []) {
             continue;
@@ -277,6 +276,32 @@ it('exige bearerAuth nas rotas autenticadas e deixa o login explicitamente públ
     $seguranca = contratoOpenApiGerado()['security'] ?? [];
     expect($seguranca)->toBe([['bearerAuth' => []]]);
 });
+
+/**
+ * Parâmetros de uma operação, com as referências a `components.parameters` resolvidas.
+ *
+ * Sem resolver, uma operação cujos query params foram todos promovidos parecia não ter
+ * entrada validável nenhuma.
+ *
+ * @param  array<array-key, mixed>  $operacao
+ * @return list<array<array-key, mixed>>
+ */
+function parametrosDaOperacao(array $operacao): array
+{
+    $componentes = normalizarNoDoContrato(contratoOpenApiGerado()['components'] ?? null);
+    $catalogo = normalizarNoDoContrato($componentes['parameters'] ?? null);
+    $parametros = [];
+
+    foreach (normalizarNoDoContrato($operacao['parameters'] ?? null) as $parametro) {
+        $referencia = normalizarNoDoContrato($parametro)['$ref'] ?? null;
+
+        $parametros[] = is_string($referencia)
+            ? normalizarNoDoContrato($catalogo[class_basename($referencia)] ?? null)
+            : normalizarNoDoContrato($parametro);
+    }
+
+    return $parametros;
+}
 
 /**
  * Nome do schema referenciado pela resposta de sucesso (2xx com corpo) de uma operação.

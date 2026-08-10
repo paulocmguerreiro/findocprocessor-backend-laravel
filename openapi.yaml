@@ -95,33 +95,15 @@ paths:
       tags:
         - CategoriaDocumento
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoCategorias'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
-        -
-          name: estado
-          in: query
-          schema:
-            $ref: '#/components/schemas/FiltroEstadoRegisto'
+        - $ref: '#/components/parameters/ParametroDirecao'
+        - $ref: '#/components/parameters/ParametroCursor'
+        - $ref: '#/components/parameters/ParametroEstadoRegisto'
       responses:
         200:
           description: 'Paginated set of `CategoriaDocumento`'
@@ -401,33 +383,19 @@ paths:
       tags:
         - Documento
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoDocumentos'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
+        - $ref: '#/components/parameters/ParametroDirecao'
         -
           name: estado
           in: query
           schema:
             $ref: '#/components/schemas/EstadoDocumento'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ParametroCursor'
       responses:
         200:
           description: 'Paginated set of `Documento`'
@@ -726,33 +694,15 @@ paths:
       tags:
         - Entidade
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoEntidades'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
-        -
-          name: estado
-          in: query
-          schema:
-            $ref: '#/components/schemas/FiltroEstadoRegisto'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ParametroDirecao'
+        - $ref: '#/components/parameters/ParametroEstadoRegisto'
+        - $ref: '#/components/parameters/ParametroCursor'
       responses:
         200:
           description: 'Paginated set of `Entidade`'
@@ -1081,28 +1031,14 @@ paths:
       tags:
         - Role
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoRoles'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ParametroDirecao'
+        - $ref: '#/components/parameters/ParametroCursor'
       responses:
         200:
           description: 'Paginated set of `Role`'
@@ -1294,28 +1230,14 @@ paths:
       tags:
         - TipoDocumento
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoTiposDocumento'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ParametroDirecao'
+        - $ref: '#/components/parameters/ParametroCursor'
         -
           name: id_categoria
           in: query
@@ -1516,33 +1438,15 @@ paths:
       tags:
         - Utilizador
       parameters:
-        -
-          name: per_page
-          in: query
-          schema:
-            type: integer
-            minimum: 1.0
-            maximum: 100.0
+        - $ref: '#/components/parameters/ParametroPorPagina'
         -
           name: sort
           in: query
           schema:
             $ref: '#/components/schemas/CampoOrdenacaoUtilizadores'
-        -
-          name: direction
-          in: query
-          schema:
-            $ref: '#/components/schemas/DirecaoOrdenacao'
-        -
-          name: estado
-          in: query
-          schema:
-            $ref: '#/components/schemas/FiltroEstadoRegisto'
-        -
-          name: cursor
-          in: query
-          schema:
-            type: string
+        - $ref: '#/components/parameters/ParametroDirecao'
+        - $ref: '#/components/parameters/ParametroEstadoRegisto'
+        - $ref: '#/components/parameters/ParametroCursor'
       responses:
         200:
           description: 'Paginated set of `Utilizador`'
@@ -2884,3 +2788,26 @@ components:
         - deleted_at
         - created_at
       title: Utilizador
+  parameters:
+    ParametroCursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+    ParametroDirecao:
+      name: direction
+      in: query
+      schema:
+        $ref: '#/components/schemas/DirecaoOrdenacao'
+    ParametroEstadoRegisto:
+      name: estado
+      in: query
+      schema:
+        $ref: '#/components/schemas/FiltroEstadoRegisto'
+    ParametroPorPagina:
+      name: per_page
+      in: query
+      schema:
+        type: integer
+        minimum: 1.0
+        maximum: 100.0

@@ -3,8 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
-use Dedoc\Scramble\Generator;
-use Dedoc\Scramble\Scramble;
+use App\Shared\OpenApi\GeradorContratoOpenApi;
 use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
@@ -170,9 +169,7 @@ function contratoOpenApiGerado(): array
 {
     static $contrato = null;
 
-    $contrato ??= normalizarNoDoContrato(
-        app(Generator::class)(Scramble::getGeneratorConfig(Scramble::DEFAULT_API)),
-    );
+    $contrato ??= normalizarNoDoContrato(app(GeradorContratoOpenApi::class)->gerar());
 
     return $contrato;
 }
