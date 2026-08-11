@@ -2,15 +2,17 @@
 
 > `app/Features/Documento/` — Actions expostas por endpoint HTTP, DTOs, Events, Controller,
 > FormRequests, Resources e autorização. Pipeline de background (transições sem HTTP, triagem,
-> reivindicação, recorder de extracção, mapa de transições) em `01-features/documento-pipeline.md`.
+> executor partilhado, mapa de transições) em `01-features/documento-pipeline.md`; recorder de
+> extracção e orquestradores de etapa em `01-features/documento-extracao-automatica.md`.
 
 ---
 
 ## Visão geral
 
 Feature com 26 Actions no total: 8 expostas via endpoint HTTP (documentadas aqui) + 18 sem HTTP
-(`01-features/documento-pipeline.md` — inclui os 4 orquestradores de etapa + reivindicação por lease
-do pipeline automático de extracção). 9 DTOs, 4 Events e camada HTTP completa. A máquina de
+(`01-features/documento-pipeline.md` + `01-features/documento-extracao-automatica.md` — esta última
+inclui os 4 orquestradores de etapa + reivindicação por lease do pipeline automático de extracção).
+9 DTOs, 4 Events e camada HTTP completa. A máquina de
 estados é a peça central do pipeline — cada transição passa obrigatoriamente pelo mapa central em
 `RegraTransicaoEstado` (`documento-pipeline.md`) — nunca `if ($doc->estado == ...)`.
 
@@ -53,7 +55,7 @@ pipeline (`Erro → Pendente`); move `erro → entrada`; grava `EtapaDocumento (
 emite `DocumentoReprocessadoEvent`. Delega a atomicidade no `ExecutorTransicaoDocumento` (sem transacção
 própria). A linha `extracoes_documento` já foi eliminada ao entrar em `Erro`
 (`RegraEliminarExtracaoTerminal`); a Action mantém apenas um `delete()` defensivo idempotente como rede
-de segurança (RF-10) — nunca herda scratch space residual. Ver `01-features/documento-pipeline.md`
+de segurança (RF-10) — nunca herda scratch space residual. Ver `01-features/documento-reconciliacao.md`
 ("Dimensão de extracção") para o racional.
 
 `CorrigirDocumentoAction` — DTO `CorrigirDocumentoDto` (só campos de domínio, sem campos de storage);

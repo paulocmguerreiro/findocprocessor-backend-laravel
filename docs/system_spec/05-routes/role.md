@@ -15,7 +15,7 @@ Route::post('utilizadores/{utilizador}/anonimizar', [UtilizadorController::class
 Todas dentro do grupo `middleware('auth:sanctum')`.
 
 > `->parameters([...])` força o parâmetro de rota a `{utilizador}` (alinhado com a rota `/role`).
-> `->withTrashed(['show','update','destroy'])` inclui registos soft-deleted no route model binding (`destroy` exige o array explícito; `show` incluído por coerência com `index`, que expõe inactivos via `?estado=`). Ver `02-shared/soft-delete.md`.
+> `->withTrashed(['show','update','destroy'])` inclui registos soft-deleted no route model binding (`destroy` exige o array explícito; `show` incluído por coerência com `index`, que expõe inactivos via `?estado=`). Ver `02-shared/soft-delete-listagem-restauro.md`.
 
 ---
 

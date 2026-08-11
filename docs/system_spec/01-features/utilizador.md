@@ -27,7 +27,7 @@ DTOs: `CriarUtilizadorDto` (`nome`, `email`, `password`, `?role`), `ActualizarUt
 
 ## Filtro de estado (SoftDelete)
 
-`ListarUtilizadoresAction` aceita `FiltroEstadoRegisto` (default `SomenteAtivos`), aplicado pelo scope transversal `filtrarPorEstadoRegisto()` (trait `App\Models\Concerns\FiltravelPorEstadoRegisto`). Query string: `?estado=todos|somente_ativos|somente_inativos`. Ver `02-shared/soft-delete.md` e `02-shared/enums.md`.
+`ListarUtilizadoresAction` aceita `FiltroEstadoRegisto` (default `SomenteAtivos`), aplicado pelo scope transversal `filtrarPorEstadoRegisto()` (trait `App\Models\Concerns\FiltravelPorEstadoRegisto`). Query string: `?estado=todos|somente_ativos|somente_inativos`. Ver `02-shared/soft-delete-listagem-restauro.md` e `02-shared/enums.md`.
 
 ---
 

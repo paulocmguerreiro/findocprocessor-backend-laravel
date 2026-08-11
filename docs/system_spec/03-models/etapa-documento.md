@@ -24,7 +24,7 @@
 - `cascadeOnUpdate()` em ambas as FKs — sem esta cascade, um `UPDATE` à PK do documento ou do utilizador falharia por violação de FK; prepara para uma futura reconciliação/agregação de bases de dados que precise de remapear UUIDs.
 - **`resultado`** — coluna nullable: `null` numa linha de transição de negócio (gravada por
   `ExecutorTransicaoDocumento`); preenchido numa linha de tentativa de IA (gravada por
-  `RegistarEtapaExtracaoAction`, ver `01-features/documento-pipeline.md`), cujo `estado` é igual ao
+  `RegistarEtapaExtracaoAction`, ver `01-features/documento-extracao-automatica.md`), cujo `estado` é igual ao
   estado actual do `Documento` — que na máquina de estados unificada **é** o passo de análise
   em curso.
 

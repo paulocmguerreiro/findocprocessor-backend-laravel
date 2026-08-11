@@ -20,7 +20,8 @@
 — não têm Command). **Não são Jobs de fila** — correm sincronamente a partir do `Schedule`, como um
 Controller despacha para uma Action; a fila (`QUEUE_CONNECTION=redis`) fica reservada a
 `ReconciliarFicheirosJob`. Todos finos: sem lógica de negócio, só ligam o comando à Action
-orquestradora (`01-features/documento-pipeline.md`).
+orquestradora (`01-features/documento-pipeline.md` para `ReivindicarDocumentoPendenteAction`;
+`01-features/documento-extracao-automatica.md` para os 4 orquestradores de etapa).
 
 | Command | Signature | Action | Lote/ciclo | Schedule |
 |---|---|---|---|---|
@@ -74,7 +75,7 @@ Sem Listeners registados.
 As Actions de transição de pipeline (`MarcarAnaliseMalware`, `MarcarAnaliseTexto`, `MarcarAnaliseOcr`,
 `MarcarAnaliseIaLocal`, `MarcarAnaliseCloud`, `TransicionarProcessado`, `MarcarErro`, `MarcarPerigoso`)
 não têm endpoint HTTP — são invocadas pelos 4 orquestradores de etapa (`ProcessarAnalise*`,
-`01-features/documento-pipeline.md`), chamados pelos Commands `extracao:*` acima.
+`01-features/documento-extracao-automatica.md`), chamados pelos Commands `extracao:*` acima.
 `TransicionarProcessadoDocumentoAction` corre em nome do utilizador que fez o upload
 (`Documento.id_responsavel`, autor da primeira `EtapaDocumento`) — impersonação temporária feita por
 `ConcluirExtracaoDocumentoAction`, único ponto do pipeline que precisa de um utilizador autenticado

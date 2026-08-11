@@ -120,8 +120,9 @@ tests/
 ## Excepção documentada ao padrão dual — infra do gerador OpenAPI
 
 O padrão dual acima (`tests/Unit/Features/<Feature>/` + `tests/Feature/Features/<Feature>/`) é por
-**Action de uma feature slice**. As classes de `app/Shared/OpenApi/` (`04-infra/contrato-openapi.md`)
-são infra partilhada, não Actions, e os testes que as cobrem não seguem essa estrutura:
+**Action de uma feature slice**. As classes de `app/Shared/OpenApi/` (`04-infra/contrato-openapi.md`
++ `04-infra/contrato-openapi-envelopes.md`) são infra partilhada, não Actions, e os testes que as
+cobrem não seguem essa estrutura:
 
 ```
 tests/Unit/Shared/OpenApi/

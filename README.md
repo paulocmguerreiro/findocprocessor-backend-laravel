@@ -36,7 +36,7 @@
 - **Prism** (`prism-php/prism`) — acesso unificado a LLM local (Ollama) e cloud, provider-agnóstico; camadas opcionais/desligáveis por presença das vars `LLM_LOCAL_*`/`LLM_CLOUD_*`
 - **smalot/pdfparser + Tesseract/imagick/Ghostscript** — extracção de texto nativo e OCR de PDF
 - **ClamAV self-hosted** — scan de malware dos uploads (protocolo `clamd`/`INSTREAM` via socket, sem dependência Composer, sem partilha de ficheiros com terceiros); camada opcional/desligável por presença das vars `CLAMAV_HOST`/`CLAMAV_PORT`
-- **Pest 4 + Mockery** — padrão de testes dual (unit + HTTP)
+- **Pest 5 + Mockery** — padrão de testes dual (unit + HTTP)
 - **Larastan nível 9 + Rector + Laravel Pint** — qualidade e tipagem estática
 - **dedoc/scramble** (`require-dev`) — gera `openapi.yaml` a partir do código (`php artisan openapi:gerar`); `composer test:openapi` falha o CI se o ficheiro divergir do código
 

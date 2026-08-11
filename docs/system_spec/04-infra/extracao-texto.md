@@ -19,7 +19,7 @@ isolados e puros em `app/Infrastructure/Extracao/` — recebem o caminho absolut
 devolvem texto, sem escrita em BD, sem chamada a LLM e sem dependência de `Documento`/
 `ExtracaoDocumento`. A decisão de transição de estado (o passo de análise é o `Documento.estado`), a
 reivindicação/lease e a contagem de tentativas ficam a cargo do orquestrador do pipeline (ver
-`01-features/documento-pipeline.md`).
+`01-features/documento-extracao-automatica.md`).
 
 | Componente | Ficheiro | Papel |
 |---|---|---|
@@ -34,7 +34,7 @@ reivindicação/lease e a contagem de tentativas ficam a cargo do orquestrador d
 Ao contrário do padrão Repository/Service (`02-shared/padroes-acoes.md`), não há substituição
 prevista entre `ExtractorTextoNativo` e `ExtractorOcr` — nunca um no lugar do outro, o único contrato
 de saída partilhado é o VO `ResultadoExtracao`. O orquestrador (`ProcessarAnaliseTextoDocumentoAction`,
-`01-features/documento-pipeline.md`) decide qual invocar: PDF → `ExtractorTextoNativo` primeiro (OCR
+`01-features/documento-extracao-automatica.md`) decide qual invocar: PDF → `ExtractorTextoNativo` primeiro (OCR
 só se o threshold falhar); **não-PDF** (imagem — JPG/PNG/TIFF/BMP/WEBP) → salta directo para
 `ExtractorOcr`, o parser nativo nunca é chamado (não há texto embutido para extrair de uma imagem).
 

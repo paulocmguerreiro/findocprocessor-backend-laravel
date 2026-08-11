@@ -74,7 +74,7 @@ tem guarda automática, e a coluna diz qual.
 As invariantes do documento vivem em `tests/Feature/OpenApi/ContratoInvariantesTest.php` e correm
 sobre o documento gerado em memória, não sobre o ficheiro commitado. Além dos 6 requisitos por
 feature, esse ficheiro guarda o mecanismo de reutilização em `components` (ver
-`04-infra/contrato-openapi.md`): nenhuma resposta 2xx com corpo fica com schema inline (espelho da
+`04-infra/contrato-openapi-envelopes.md`): nenhuma resposta 2xx com corpo fica com schema inline (espelho da
 invariante já existente para `requestBody`), nenhum dos 4 query params promovidos a
 `components.parameters` fica inline em qualquer operação, as variantes de eager-load do mesmo
 recurso mantêm-se distintas (guarda contra o colapso silencioso de `EnvelopeDados`), e nenhum nome
@@ -92,7 +92,35 @@ de schema novo começa por `Error` fora dos 8 envelopes de erro já existentes.
   fraca — presença em *algum* Controller, não rastreio do `@throws` até à Action — porque a estrita
   seria frágil ao ponto de acabar desligada.
 
-> Detalhe dos nomes (`#[SchemaName]`, `Pedido<Acao><Feature>`): `02-shared/convencoes-nomenclatura.md`.
+### Nomes no contrato — classe (interno) vs. schema (público)
+
+O nome de uma classe é interno; o nome que aparece no contrato é público e é lido por clientes que
+não conhecem o código. São coisas distintas e nomeiam-se separadamente, com `#[SchemaName]`.
+
+| Classe (interno)               | Schema (público)             |
+| ------------------------------ | ----------------------------- |
+| `CriarCategoriaRequest`        | `PedidoCriarCategoria`       |
+| `ActualizarCategoriaRequest`   | `PedidoAtualizarCategoria`   |
+| `CategoriaDocumentoResource`   | `CategoriaDocumento`         |
+| `RoleResource`                 | `Role`                       |
+
+- **FormRequests** — `<Acao><Feature>Request` no código, `Pedido<Acao><Feature>` no contrato.
+  Só os que produzem corpo de pedido levam `#[SchemaName]`; os de listagem, leitura e eliminação
+  têm `rules()` vazio ou só parâmetros de query e não geram schema.
+- **Resources** — o nome do recurso, sem o sufixo `Resource`. Levam `#[SchemaName]` sempre.
+- **Nomes de schema** batem `^[A-Za-z][A-Za-z0-9]*$` — sem `_`, `-` ou `.`.
+
+```php
+#[SchemaName('PedidoCriarCategoria')]
+final class CriarCategoriaRequest extends FormRequest { /* ... */ }
+
+#[SchemaName('CategoriaDocumento')]
+final class CategoriaDocumentoResource extends JsonResource { /* ... */ }
+```
+
+**Enums na validação:** `Rule::enum(X::class)`, nunca `Rule::in(array_column(X::cases(), 'value'))`
+— só a primeira forma faz o enum sair nomeado no contrato em vez de inline em cada uso. A chave da
+mensagem PT correspondente é `.enum`, não `.in`.
 
 ---
 

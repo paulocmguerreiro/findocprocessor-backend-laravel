@@ -133,7 +133,7 @@ Serializa: `id`, `nome`, `descricao`, `categoria` (`CategoriaDocumentoResource::
 - RN-01: `id_categoria` obrigatório — um `TipoDocumento` não existe sem categoria.
 - RN-02: pelo menos um dos 4 `espera_*` `true` — validado nos DTOs, não na BD.
 - RN-03: `tipo_movimento` nunca é campo próprio — sempre derivado de `$tipoDocumento->categoria->tipo_movimento`.
-- RN-04: `posicao_empresa_mae` determina se a entidade com `e_empresa_aplicacao = true` aparece como `Fornecedor` ou `Cliente` — regra de leitura pelo pipeline de extracção (`RegraReconciliarEntidadesDocumento`, ver `01-features/documento-pipeline.md`); sem lógica de validação nesta camada.
+- RN-04: `posicao_empresa_mae` determina se a entidade com `e_empresa_aplicacao = true` aparece como `Fornecedor` ou `Cliente` — regra de leitura pelo pipeline de extracção (`RegraReconciliarEntidadesDocumento`, ver `01-features/documento-extracao-automatica.md`); sem lógica de validação nesta camada.
 
 ---
 

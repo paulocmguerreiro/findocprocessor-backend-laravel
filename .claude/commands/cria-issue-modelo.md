@@ -239,7 +239,7 @@ no contrato (o formato na rede não muda: backed enums serializam para o valor).
 - SYSTEM_SPEC a actualizar: `docs/system_spec/03-models/<slug>.md`
   [+ `docs/system_spec/02-shared/enums.md` se novos enums shared]
   [+ `docs/system_spec/05-routes/<slug>.md` se Resource incluído]
-  [+ `docs/system_spec/02-shared/soft-delete.md` se SoftDelete — enum FiltroEstadoRegisto]
+  [+ `docs/system_spec/02-shared/soft-delete-listagem-restauro.md` se SoftDelete — enum FiltroEstadoRegisto]
 - Dependências: [#N | "nenhuma"]
 
 ## Invariantes em risco

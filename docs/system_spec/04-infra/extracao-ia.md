@@ -116,7 +116,7 @@ invocar, não monta `TransicionarProcessadoDocumentoDto` nem chama Actions de tr
 outro lado são `RegraReconciliarEntidadesDocumento` (ver `02-shared/regras-negocio.md`); a gravação
 do resultado é `ConcluirExtracaoDocumentoAction`
 (veredicto completo) via `TransicionarProcessadoDocumentoAction`. Ver
-`01-features/documento-pipeline.md` ("Orquestradores de etapa") para o detalhe.
+`01-features/documento-extracao-automatica.md` ("Orquestradores de etapa") para o detalhe.
 
 **Modelo de destino do resultado:** cada orquestrador de etapa grava o resultado do passo via
 `RegistarEtapaExtracaoAction` — upsert em `App\Models\ExtracaoDocumento` (`texto_extraido`,

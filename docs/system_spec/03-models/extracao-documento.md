@@ -17,7 +17,7 @@
 | `created_at` / `updated_at` | `timestamp` | — | — | `timestamps()` — tabela **mutável** (ao contrário de `etapas_documento`, que é append-only) |
 
 Índice simples `(extracao_reclamada_em)` — consumido por `ReivindicarDocumentoEmEtapaAction`
-(`01-features/documento-pipeline.md`) para seleccionar o próximo documento elegível por etapa (lease
+(`01-features/documento-extracao-automatica.md`) para seleccionar o próximo documento elegível por etapa (lease
 nulo ou expirado). (A coluna de estado da extracção deixou de existir: o progresso lê-se de
 `Documento.estado` na máquina de estados unificada.)
 
@@ -109,7 +109,7 @@ Base (`definition()`) = scratch space vazio: `extracao_tentativas: 0`, lease e d
 
 Único ponto de **escrita** (upsert) em `extracoes_documento`. As **eliminações** ocorrem em
 `RegraEliminarExtracaoTerminal` (ao entrar num estado terminal) e no `delete()` defensivo de
-`ReprocessarDocumentoAction`. Ver `01-features/documento-pipeline.md` para o detalhe completo (DTO,
+`ReprocessarDocumentoAction`. Ver `01-features/documento-extracao-automatica.md` para o detalhe completo (DTO,
 contrato "substituição total", ausência de `Gate::authorize`).
 
 ---

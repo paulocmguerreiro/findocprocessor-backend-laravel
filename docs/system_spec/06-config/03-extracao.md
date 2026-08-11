@@ -34,7 +34,7 @@ nunca chame `env()` fora de ficheiro de config:
 
 `ttl_lease` — TTL do lease de reivindicação das etapas de análise, consumido por
 `ReivindicarDocumentoEmEtapaAction`; `max_tentativas` — tecto de falhas técnicas por etapa, consumido
-por `RegistarFalhaTecnicaExtracaoAction`. Ambos em `01-features/documento-pipeline.md`.
+por `RegistarFalhaTecnicaExtracaoAction`. Ambos em `01-features/documento-extracao-automatica.md`.
 
 `provider` é o nome de `Prism\Prism\Enums\Provider` (ex.: `ollama`, `anthropic`, `openai`,
 `openrouter`) — `ClienteExtracaoIAPrism` resolve com `Provider::from($config['provider'])` e passa

@@ -79,7 +79,7 @@ Todos `final readonly` com `fromRequest()` (array shape `@var`, Larastan nível 
 | Classe | Namespace | Cases | Descrição |
 |---|---|---|---|
 | `CampoOrdenacaoEntidades` | `App\Features\Entidade\Listar` | `Nome = 'nome'` | Campo de ordenação da listagem de entidades; extensível com `Nif`, `CreatedAt` |
-| `FiltroEstadoRegisto` (partilhado) | `App\Shared\Enums` | `Todos`, `SomenteAtivos`, `SomenteInativos` | Filtro de estado SoftDelete na listagem; traduzido para scope via trait `FiltravelPorEstadoRegisto` no model. Ver `02-shared/soft-delete.md` |
+| `FiltroEstadoRegisto` (partilhado) | `App\Shared\Enums` | `Todos`, `SomenteAtivos`, `SomenteInativos` | Filtro de estado SoftDelete na listagem; traduzido para scope via trait `FiltravelPorEstadoRegisto` no model. Ver `02-shared/soft-delete-listagem-restauro.md` |
 
 ---
 
